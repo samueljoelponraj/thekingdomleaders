@@ -1714,6 +1714,8 @@
         // 6. Registrations Management & Filter Cards Logic
         let activeRegFilter = 'all';
         let activeMemberChapter = 'all';
+        let currentFilteredRegistrations = [];
+        let hasRenderedRegistrations = false;
 
         function isAreteRegistration(r) {
             if (!r) return false;
@@ -1988,6 +1990,8 @@
         }
 
         function renderRegistrations(items) {
+            currentFilteredRegistrations = Array.isArray(items) ? items : [];
+            hasRenderedRegistrations = true;
             const tbody = document.getElementById('registrations-tbody');
             const noFound = document.getElementById('no-regs-found');
             const badgeCount = document.getElementById('regs-badge-count');
@@ -2354,13 +2358,13 @@
 
         // 8. CSV Export
         function exportRegistrationsToCSV() {
-            let list = allRegistrations || [];
-            if (list.length === 0 && window.TKL_SUPABASE && window.TKL_SUPABASE.getLocalRegistrations) {
+            let list = hasRenderedRegistrations ? currentFilteredRegistrations : (allRegistrations || []);
+            if (!hasRenderedRegistrations && list.length === 0 && window.TKL_SUPABASE && window.TKL_SUPABASE.getLocalRegistrations) {
                 list = window.TKL_SUPABASE.getLocalRegistrations();
             }
 
             if (!list || list.length === 0) {
-                alert('No registrations available to export.');
+                alert('No matching registrations available to export for the current filter.');
                 return;
             }
 
