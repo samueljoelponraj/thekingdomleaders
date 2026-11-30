@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <title>Nagercoil Chapter Events & Gatherings | The Kingdom Leaders</title>
     <meta name="description" content="Browse upcoming kingdom business gatherings, entrepreneurial forums, and leadership fellowship for The Kingdom Leaders Nagercoil Chapter in Kanyakumari District.">
     <link rel="canonical" href="https://thekingdomleaders.in/events-nagercoil.html">
-    <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+    <link rel="icon" type="image/jpeg" href="images/tkl logo.jpeg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +36,7 @@
             <div class="flex items-center justify-between h-16 sm:h-20">
                 <a href="index.html" class="flex items-center space-x-3">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden flex items-center justify-center bg-white border border-gray-100 shadow-sm">
-                        <img src="images/logo.jpg" alt="The Kingdom Leaders Logo" class="w-full h-full object-cover">
+                        <img src="images/tkl logo.jpeg" alt="The Kingdom Leaders Logo" class="w-full h-full object-cover">
                     </div>
                     <div>
                         <div class="text-base sm:text-xl font-bold gradient-text leading-tight">The Kingdom Leaders</div>
@@ -258,7 +258,7 @@
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs space-y-4">
             <div class="flex items-center justify-center space-x-3">
                 <div class="w-8 h-8 rounded-lg overflow-hidden bg-white p-0.5">
-                    <img src="images/logo.jpg" alt="Logo" class="w-full h-full object-cover">
+                    <img src="images/tkl logo.jpeg" alt="Logo" class="w-full h-full object-cover">
                 </div>
                 <span class="font-bold text-white text-sm">The Kingdom Leaders</span>
             </div>
@@ -305,7 +305,7 @@
                     const isLive = statusLower === 'upcoming' || statusLower === 'ongoing' || statusLower === 'active' || (ev.is_active !== false && statusLower !== 'concluded' && statusLower !== 'cancelled');
                     const isOngoing = statusLower === 'ongoing';
                     const priceTag = parseFloat(ev.price || 0) > 0 ? `₹${ev.price}` : 'Free Entry';
-                    const flyerImg = ev.flyer_url || 'images/logo.jpg';
+                    const flyerImg = ev.flyer_url || 'images/tkl logo.jpeg';
                     const regUrl = ev.registration_url || (ev.id ? `register.html?id=${ev.id}` : 'register.html?chapter=nagercoil');
 
                     const statusPill = isLive

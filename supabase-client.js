@@ -1,4 +1,4 @@
-/**
+﻿/**
  * The Kingdom Leaders (TKL) - Supabase Integration Client
  * Provides centralized data layer for:
  * 1. Event Registrations (West Chapter, Central Chapter, Custom Events)
@@ -1582,9 +1582,9 @@
             pageUrl: 'events-north.html',
             registrationUrl: 'contact.html?interest=north_chapter',
             leaders: {
-                president: { name: 'To be announced', phone: '', image: 'images/logo.jpg' },
-                secretary: { name: 'Gladson', phone: '80123 32113', image: 'images/logo.jpg' },
-                treasurer: { name: 'Justin', phone: '97511 98064', image: 'images/logo.jpg' }
+                president: { name: 'To be announced', phone: '', image: 'images/tkl logo.jpeg' },
+                secretary: { name: 'Gladson', phone: '80123 32113', image: 'images/tkl logo.jpeg' },
+                treasurer: { name: 'Justin', phone: '97511 98064', image: 'images/tkl logo.jpeg' }
             }
         },
         east: {
@@ -1618,7 +1618,7 @@
             leaders: {
                 president: { name: 'Sugumar', phone: '', image: 'images/chapter learder images/sugumar state presdient.png' },
                 secretary: { name: 'Jebastin', phone: '', image: 'images/chapter learder images/jebastin state secretary.png' },
-                treasurer: { name: 'To be announced', phone: '', image: 'images/logo.jpg' }
+                treasurer: { name: 'To be announced', phone: '', image: 'images/tkl logo.jpeg' }
             }
         },
         thirupur: {
@@ -1680,9 +1680,9 @@
             pageUrl: 'chapters.html#chapter-coverage',
             registrationUrl: 'contact.html?chapter=redhills',
             leaders: {
-                president: { name: 'To be announced', phone: '', image: 'images/logo.jpg' },
-                secretary: { name: 'To be announced', phone: '', image: 'images/logo.jpg' },
-                treasurer: { name: 'To be announced', phone: '', image: 'images/logo.jpg' }
+                president: { name: 'To be announced', phone: '', image: 'images/tkl logo.jpeg' },
+                secretary: { name: 'To be announced', phone: '', image: 'images/tkl logo.jpeg' },
+                treasurer: { name: 'To be announced', phone: '', image: 'images/tkl logo.jpeg' }
             }
         },
         annanagar: {

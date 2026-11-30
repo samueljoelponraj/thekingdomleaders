@@ -198,7 +198,7 @@
         const data = currentVipPassData;
         const theme = VIP_THEMES[data.themeKey] || VIP_THEMES.maroon;
         const W = 1080;
-        const H = 1560;
+        const H = 1660;
 
         const canvas = document.createElement('canvas');
         canvas.width = W;
@@ -219,27 +219,50 @@
         roundRect(ctx, 32, 32, W - 64, H - 64, 40);
         ctx.stroke();
 
+        // TKL Logo at Top Center
+        const logoImg = await loadImage('images/tkl logo.jpeg');
+        if (logoImg) {
+            const logoSize = 96;
+            const lx = W / 2;
+            const ly = 112;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(lx, ly, logoSize / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.clip();
+            ctx.drawImage(logoImg, lx - logoSize / 2, ly - logoSize / 2, logoSize, logoSize);
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(lx, ly, logoSize / 2, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+        }
+
         // Header
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fcd34d';
-        ctx.font = '800 24px system-ui, sans-serif';
-        ctx.fillText('THE KINGDOM LEADERS PRESENTS', W / 2, 110);
+        ctx.font = '800 22px system-ui, sans-serif';
+        ctx.fillText('THE KINGDOM LEADERS PRESENTS', W / 2, 198);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 72px Georgia, serif';
-        ctx.fillText("ARÉTE '26", W / 2, 190);
+        ctx.fillText("ARÉTE '26", W / 2, 274);
 
         // Category Pill
         ctx.fillStyle = '#fbbf24';
-        roundRect(ctx, 160, 222, W - 320, 58, 29);
+        roundRect(ctx, 160, 304, W - 320, 58, 29);
         ctx.fill();
         ctx.fillStyle = '#020617';
         ctx.font = '900 24px system-ui, sans-serif';
-        ctx.fillText(theme.label, W / 2, 260);
+        ctx.fillText(theme.label, W / 2, 342);
 
         // Delegate Box (Name + Designation)
         ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-        roundRect(ctx, 84, 320, W - 168, 270, 28);
+        roundRect(ctx, 84, 396, W - 168, 260, 28);
         ctx.fill();
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
         ctx.lineWidth = 3;
@@ -247,27 +270,27 @@
 
         ctx.fillStyle = '#fcd34d';
         ctx.font = '800 20px system-ui, sans-serif';
-        ctx.fillText('HONORED VIP DELEGATE', W / 2, 372);
+        ctx.fillText('HONORED VIP DELEGATE', W / 2, 444);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 54px system-ui, sans-serif';
-        ctx.fillText(data.name.toUpperCase().slice(0, 28), W / 2, 444);
+        ctx.fillText(data.name.toUpperCase().slice(0, 28), W / 2, 514);
 
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 32px system-ui, sans-serif';
-        ctx.fillText(data.role.toUpperCase().slice(0, 38), W / 2, 502);
+        ctx.fillText(data.role.toUpperCase().slice(0, 38), W / 2, 570);
 
         if (data.company && data.company !== data.role) {
             ctx.fillStyle = '#e2e8f0';
             ctx.font = '600 24px system-ui, sans-serif';
-            ctx.fillText(data.company.slice(0, 48), W / 2, 550);
+            ctx.fillText(data.company.slice(0, 48), W / 2, 616);
         }
 
         // QR Code Box
         const qrCanvas = document.querySelector('#pass-qr-container canvas');
-        const qrSize = 340;
+        const qrSize = 330;
         const qrX = (W - qrSize) / 2;
-        const qrY = 626;
+        const qrY = 696;
         ctx.fillStyle = '#ffffff';
         roundRect(ctx, qrX - 24, qrY - 24, qrSize + 48, qrSize + 48, 28);
         ctx.fill();
@@ -285,26 +308,26 @@
 
         // Event Date & Venue
         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-        roundRect(ctx, 84, 1068, W - 168, 108, 22);
+        roundRect(ctx, 84, 1130, W - 168, 108, 22);
         ctx.fill();
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 23px system-ui, sans-serif';
-        ctx.fillText('FRIDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, 1112);
+        ctx.fillText('FRIDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, 1174);
         ctx.fillStyle = '#f1f5f9';
         ctx.font = '600 21px system-ui, sans-serif';
-        ctx.fillText('CSI Synod Centre, 5 Whites Rd, Royapettah, Chennai', W / 2, 1150);
+        ctx.fillText('CSI Synod Centre, 5 Whites Rd, Royapettah, Chennai', W / 2, 1212);
 
         // Event Sponsors Strip
         ctx.fillStyle = '#fcd34d';
         ctx.font = '800 20px system-ui, sans-serif';
-        ctx.fillText('OFFICIAL EVENT SPONSORS', W / 2, 1226);
+        ctx.fillText('OFFICIAL EVENT SPONSORS', W / 2, 1288);
 
         const loadedSponsors = await Promise.all(SPONSOR_IMAGE_PATHS.map(loadImage));
         const boxW = 212;
         const boxH = 160;
         const gap = 22;
         const startX = (W - (boxW * 4 + gap * 3)) / 2;
-        const sponsorY = 1252;
+        const sponsorY = 1314;
 
         loadedSponsors.forEach((img, idx) => {
             const bx = startX + idx * (boxW + gap);
@@ -325,6 +348,11 @@
                 ctx.drawImage(img, bx + (boxW - dw) / 2, sponsorY + (boxH - dh) / 2, dw, dh);
             }
         });
+
+        // Assistance Footer
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 24px system-ui, sans-serif';
+        ctx.fillText('For any assistance: Jacob Bagyados  •  9444441900', W / 2, 1554);
 
         return canvas.toDataURL('image/jpeg', 0.95);
     }
