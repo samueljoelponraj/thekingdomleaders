@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARÉTE'26 VIP Pass • Business Leaders</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="vip-pass-core.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #09112e; color: #f8fafc; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            @page {
+                margin: 8mm;
+            }
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+            main { padding: 0 !important; margin: 0 auto !important; }
+            #vip-pass-card-wrapper {
+                box-shadow: none !important;
+                margin: 0 auto !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                max-width: 420px !important;
+            }
+            #vip-pass-card {
+                background: linear-gradient(to bottom, #1e40af, #172554, #09112e) !important;
+                padding: 18px !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-[#172554] via-[#0c183d] to-[#020617] text-slate-100 flex flex-col">
+
+    <header class="no-print border-b border-amber-500/25 bg-[#0c183d]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <a href="arete26.html" class="flex items-center gap-2.5">
+                <img src="images/logo.jpg" alt="TKL Logo" class="w-9 h-9 rounded-full border border-amber-400/50 object-cover bg-white">
+                <div>
+                    <div class="text-xs sm:text-sm font-black text-amber-400 font-cinzel tracking-wider">ARÉTE'26 • BLUE VIP PASS</div>
+                    <div class="text-[10px] text-blue-200">Business People & Entrepreneurs</div>
+                </div>
+            </a>
+            <a href="arete26.html" class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-lg transition-all">
+                ← Summit Page
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-8 space-y-8">
+        <section class="no-print text-center space-y-2">
+            <span class="inline-block text-[10px] font-black uppercase tracking-widest text-amber-300 bg-blue-900/80 border border-amber-400/40 px-4 py-1 rounded-full">
+                💼 BUSINESS PEOPLE • BLUE VIP
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-black text-white font-cinzel">ARÉTE'26 VIP Registration</h1>
+            <p class="text-xs sm:text-sm text-blue-100/80 max-w-lg mx-auto">
+                Enter your Name & Designation to receive your official Blue VIP Summit Pass with QR Code & Event Sponsors.
+            </p>
+        </section>
+
+        <!-- VIP Registration Form -->
+        <section class="no-print bg-[#0c183d]/90 border-2 border-blue-700/70 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+            <form id="vip-registration-form" onsubmit="TKL_VIP.handleVipSubmit(event, 'blue')" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="vip-name" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Full Name *</label>
+                        <input type="text" id="vip-name" required placeholder="e.g. Mr. Daniel Davidson"
+                            class="w-full px-4 py-3 rounded-xl bg-black/40 text-white border border-blue-800 focus:border-amber-400 outline-none text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label for="vip-designation" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Designation *</label>
+                        <input type="text" id="vip-designation" required placeholder="e.g. Founder & CEO / Managing Director"
+                            class="w-full px-4 py-3 rounded-xl bg-black/40 text-white border border-blue-800 focus:border-amber-400 outline-none text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label for="vip-org" class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">Company / Enterprise Name (Optional)</label>
+                        <input type="text" id="vip-org" placeholder="e.g. Apex Industries Pvt Ltd"
+                            class="w-full px-4 py-3 rounded-xl bg-black/40 text-white border border-blue-800 focus:border-amber-400 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label for="vip-phone" class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">Mobile / WhatsApp Number (Optional)</label>
+                        <input type="tel" id="vip-phone" maxlength="10" placeholder="10-digit WhatsApp number"
+                            class="w-full px-4 py-3 rounded-xl bg-black/40 text-white border border-blue-800 focus:border-amber-400 outline-none text-sm font-mono">
+                    </div>
+                </div>
+
+                <!-- Sponsor Preview Strip -->
+                <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold uppercase tracking-wider text-amber-300">Event Sponsors Included on Pass</span>
+                        <span class="text-emerald-400 font-semibold">4 Sponsors ✓</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2">
+                        <div class="bg-white rounded-lg p-1 h-12 flex items-center justify-center"><img src="images/event sponsor/WhatsApp Image 2026-11-29 at 9.41.06 AM.jpeg" alt="Sponsor 1" class="max-h-full max-w-full object-contain"></div>
+                        <div class="bg-white rounded-lg p-1 h-12 flex items-center justify-center"><img src="images/event sponsor/WhatsApp Image 2026-11-29 at 9.44.47 AM.jpeg" alt="Sponsor 2" class="max-h-full max-w-full object-contain"></div>
+                        <div class="bg-white rounded-lg p-1 h-12 flex items-center justify-center"><img src="images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.17 AM (1).jpeg" alt="Sponsor 3" class="max-h-full max-w-full object-contain"></div>
+                        <div class="bg-white rounded-lg p-1 h-12 flex items-center justify-center"><img src="images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.37 AM.jpeg" alt="Sponsor 4" class="max-h-full max-w-full object-contain"></div>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-vip-submit"
+                    class="w-full bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black py-4 px-8 rounded-2xl text-sm sm:text-base uppercase tracking-wider shadow-xl cursor-pointer">
+                    <span id="vip-submit-text">👑 Generate Blue VIP Pass ➔</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Generated VIP Pass -->
+        <section id="vip-pass-output" class="hidden space-y-6">
+            <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto">
+                <button type="button" onclick="TKL_VIP.downloadVipPassJpg()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 px-4 rounded-xl text-xs uppercase tracking-wider shadow-lg cursor-pointer">📥 Download Pass (JPG)</button>
+                <button type="button" onclick="TKL_VIP.shareVipPassWhatsApp()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-4 rounded-xl text-xs uppercase tracking-wider shadow-lg cursor-pointer">📲 Send via WhatsApp</button>
+                <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-xl text-xs uppercase tracking-wider border border-white/15 cursor-pointer">🖨️ Print / PDF</button>
+            </div>
+
+            <div id="vip-pass-card-wrapper" class="max-w-md mx-auto rounded-3xl p-1.5 bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 shadow-2xl">
+                <div id="vip-pass-card" class="rounded-[22px] overflow-hidden p-6 text-center space-y-5 bg-[#172554] text-white border border-amber-400/30">
+                    <div class="space-y-1">
+                        <div class="text-[10px] font-black uppercase tracking-[0.25em] text-amber-300">THE KINGDOM LEADERS PRESENTS</div>
+                        <div class="text-3xl font-black font-cinzel text-white tracking-wide">ARÉTE '26</div>
+                        <div class="inline-block mt-1 px-4 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black uppercase tracking-widest shadow">
+                            <span id="pass-category-label">VIP • BUSINESS LEADER</span>
+                        </div>
+                    </div>
+
+                    <div class="py-4 px-3 rounded-2xl bg-black/35 border border-amber-400/30 space-y-1.5">
+                        <div class="text-[10px] uppercase tracking-widest text-amber-300/90 font-bold">HONORED VIP DELEGATE</div>
+                        <h2 id="pass-name" class="text-2xl sm:text-3xl font-black text-white leading-tight break-words">Delegate Name</h2>
+                        <div id="pass-designation" class="text-sm sm:text-base font-bold text-amber-300 uppercase tracking-wide">Designation</div>
+                        <div id="pass-org" class="text-xs text-slate-200/85"></div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="inline-block bg-white p-3 rounded-2xl shadow-xl border-2 border-amber-400">
+                            <div id="pass-qr-container" class="w-40 h-40 flex items-center justify-center"></div>
+                        </div>
+                        <div class="text-xs font-mono font-black text-amber-300 tracking-widest" id="pass-ref-id">ARETE26-V00000</div>
+                    </div>
+
+                    <div class="text-[11px] bg-black/30 rounded-xl p-3 border border-white/10 space-y-0.5">
+                        <div class="font-bold text-amber-300">FRIDAY, 5 DECEMBER 2026 • 5:00 PM – 9:00 PM</div>
+                        <div class="text-slate-200">CSI Synod Centre, 5 Whites Rd, Royapettah, Chennai</div>
+                    </div>
+
+                    <div class="pt-2 border-t border-white/15 space-y-2">
+                        <div class="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">OFFICIAL EVENT SPONSORS</div>
+                        <div class="grid grid-cols-4 gap-2">
+                            <div class="bg-white rounded-lg p-1 h-12 flex items-center justify-center overflow-hidden border border-amber-400/50"><img src="images/event sponsor/WhatsApp Image 2026-11-29 at 9.41.06 AM.jpeg" alt="Sponsor 1" class="max-h-full max-w-full object-contain"></div>
+                            <div class="bg-white rounded-lg p-1 h-12 flex items-center justify-center overflow-hidden border border-amber-400/50"><img src="images/event sponsor/WhatsApp Image 2026-11-29 at 9.44.47 AM.jpeg" alt="Sponsor 2" class="max-h-full max-w-full object-contain"></div>
+                            <div class="bg-white rounded-lg p-1 h-12 flex items-center justify-center overflow-hidden border border-amber-400/50"><img src="images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.17 AM (1).jpeg" alt="Sponsor 3" class="max-h-full max-w-full object-contain"></div>
+                            <div class="bg-white rounded-lg p-1 h-12 flex items-center justify-center overflow-hidden border border-amber-400/50"><img src="images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.37 AM.jpeg" alt="Sponsor 4" class="max-h-full max-w-full object-contain"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="no-print text-center">
+                <button type="button" onclick="TKL_VIP.resetVipForm()" class="text-xs text-slate-300 hover:text-white underline cursor-pointer">+ Generate Another VIP Pass</button>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

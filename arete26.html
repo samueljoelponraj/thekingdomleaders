@@ -513,26 +513,37 @@
                     </p>
 
                     <!-- Gateway Decision Buttons -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="member-choice-buttons">
-                        <button type="button" id="btn-choice-yes" onclick="selectMemberStatus(true)"
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="member-choice-buttons">
+                        <button type="button" id="btn-choice-yes" onclick="selectGatewayMode('member')"
                             class="p-4 sm:p-5 rounded-2xl border-2 border-slate-700 bg-slate-800/80 hover:border-amber-500 hover:bg-slate-800 text-left transition-all group cursor-pointer">
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-lg font-bold text-white group-hover:text-amber-400 transition-colors">Yes, I am a TKL Member</span>
-                                <span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs group-hover:border-amber-400 text-amber-400">✓</span>
+                                <span class="text-base sm:text-lg font-bold text-white group-hover:text-amber-400 transition-colors">Yes, I am a TKL Member</span>
+                                <span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs group-hover:border-amber-400 text-amber-400 shrink-0">✓</span>
                             </div>
                             <p class="text-xs text-slate-400 leading-normal">
                                 I belong to Chennai South, Central, East, West, North, ECR, Anna Nagar, or other TKL chapter.
                             </p>
                         </button>
 
-                        <button type="button" id="btn-choice-no" onclick="selectMemberStatus(false)"
+                        <button type="button" id="btn-choice-no" onclick="selectGatewayMode('non_member')"
                             class="p-4 sm:p-5 rounded-2xl border-2 border-slate-700 bg-slate-800/80 hover:border-amber-500 hover:bg-slate-800 text-left transition-all group cursor-pointer">
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-lg font-bold text-white group-hover:text-amber-400 transition-colors">Wanna join as member and attend meeting</span>
-                                <span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs group-hover:border-amber-400 text-amber-400">→</span>
+                                <span class="text-base sm:text-lg font-bold text-white group-hover:text-amber-400 transition-colors">Wanna join as member and attend meeting</span>
+                                <span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs group-hover:border-amber-400 text-amber-400 shrink-0">→</span>
                             </div>
                             <p class="text-xs text-slate-400 leading-normal">
                                 I want to join The Kingdom Leaders, attend chapter meetings, and participate in Aréte’26.
+                            </p>
+                        </button>
+
+                        <button type="button" id="btn-choice-sponsor" onclick="selectGatewayMode('sponsor')"
+                            class="p-4 sm:p-5 rounded-2xl border-2 border-amber-500/40 bg-gradient-to-br from-amber-500/15 via-slate-800/90 to-slate-900 hover:border-amber-400 hover:bg-amber-500/20 text-left transition-all group cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-base sm:text-lg font-bold text-amber-300 group-hover:text-amber-200 transition-colors">Become a Sponsor</span>
+                                <span class="w-6 h-6 rounded-full border border-amber-500/50 bg-amber-500/20 flex items-center justify-center text-xs text-amber-300 shrink-0">👑</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-normal">
+                                Partner with Aréte’26 (Event, Platinum, Diamond, Gold & Silver sponsorship tiers).
                             </p>
                         </button>
                     </div>
@@ -715,6 +726,258 @@
                             <a href="#form-section-1" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition-colors whitespace-nowrap shadow-sm">
                                 Fill Details ↓
                             </a>
+                        </div>
+                    </div>
+
+                    <!-- SPONSORSHIP GATEWAY (Revealed if SPONSOR clicked) -->
+                    <div id="sponsor-gateway-container" class="hidden mt-6 pt-6 border-t border-white/10 space-y-6">
+                        <!-- Step A: Search Member by Phone -->
+                        <div>
+                            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
+                                    Verify TKL Membership by Mobile Number *
+                                </label>
+                                <span class="text-[11px] text-slate-400">Sponsorship is exclusively for registered TKL Members</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <div class="relative flex-1">
+                                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">+91</span>
+                                    <input type="tel" id="sponsor-lookup-phone" maxlength="10" placeholder="Enter 10-digit registered mobile number"
+                                        class="w-full pl-14 pr-4 py-3.5 rounded-xl bg-slate-800 text-white border border-slate-700 focus:border-amber-500 outline-none text-sm font-semibold">
+                                </div>
+                                <button type="button" id="btn-verify-sponsor" onclick="performSponsorMemberLookup()"
+                                    class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-6 py-3.5 rounded-xl text-xs uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                    <span id="sponsor-verify-btn-text">Search Member 🔍</span>
+                                </button>
+                            </div>
+                            <div id="sponsor-lookup-feedback" class="mt-4 hidden"></div>
+                        </div>
+
+                        <!-- Step B: Sponsorship Tiers & Payment Details (Revealed when Member FOUND) -->
+                        <div id="sponsor-tiers-panel" class="hidden space-y-6">
+                            <!-- Verified Member Banner -->
+                            <div class="bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl border border-emerald-500/40">✓</span>
+                                    <div>
+                                        <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400">Verified TKL Member</span>
+                                        <h4 id="sponsor-member-name" class="text-base sm:text-lg font-black text-white font-cinzel">Member Name</h4>
+                                        <p id="sponsor-member-meta" class="text-xs text-emerald-300">Company • Role • Chapter</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="resetSponsorVerification()" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">Change Number</button>
+                            </div>
+
+                            <!-- 5 Sponsorship Tiers Grid -->
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="text-sm sm:text-base font-black text-amber-300 uppercase tracking-wider font-cinzel">Select Sponsorship Tier</h4>
+                                    <span class="text-[11px] text-slate-400">Tap a tier to view payment details</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="sponsor-tiers-grid">
+                                    <!-- 1. Event Sponsor -->
+                                    <button type="button" onclick="selectSponsorTier('event')" id="tier-card-event"
+                                        class="sponsor-tier-card p-4 rounded-2xl border-2 border-amber-500/40 bg-slate-900/90 hover:border-amber-400 text-left transition-all flex flex-col justify-between cursor-pointer">
+                                        <div>
+                                            <div class="text-xs font-black text-amber-400 uppercase tracking-wider">👑 Event Sponsor</div>
+                                            <div class="text-xl font-black text-white font-cinzel mt-1">₹1,00,000</div>
+                                            <ul class="mt-3 space-y-1 text-[11px] text-slate-300">
+                                                <li>• MC announcement</li>
+                                                <li>• Invitation</li>
+                                                <li>• Event ticket</li>
+                                                <li>• Wristband</li>
+                                                <li>• LED display</li>
+                                                <li>• Entrance banner</li>
+                                            </ul>
+                                        </div>
+                                        <span class="mt-3 inline-block text-[10px] font-bold text-amber-300 uppercase">Select Tier →</span>
+                                    </button>
+
+                                    <!-- 2. Platinum Sponsor -->
+                                    <button type="button" onclick="selectSponsorTier('platinum')" id="tier-card-platinum"
+                                        class="sponsor-tier-card p-4 rounded-2xl border-2 border-slate-600/60 bg-slate-900/90 hover:border-slate-300 text-left transition-all flex flex-col justify-between cursor-pointer">
+                                        <div>
+                                            <div class="text-xs font-black text-slate-200 uppercase tracking-wider">💎 Platinum</div>
+                                            <div class="text-xl font-black text-white font-cinzel mt-1">₹50,000</div>
+                                            <ul class="mt-3 space-y-1 text-[11px] text-slate-300">
+                                                <li>• Ticket</li>
+                                                <li>• Wristband</li>
+                                                <li>• LED display</li>
+                                                <li>• Entrance banner</li>
+                                            </ul>
+                                        </div>
+                                        <span class="mt-3 inline-block text-[10px] font-bold text-slate-300 uppercase">Select Tier →</span>
+                                    </button>
+
+                                    <!-- 3. Diamond Sponsor -->
+                                    <button type="button" onclick="selectSponsorTier('diamond')" id="tier-card-diamond"
+                                        class="sponsor-tier-card p-4 rounded-2xl border-2 border-sky-500/40 bg-slate-900/90 hover:border-sky-400 text-left transition-all flex flex-col justify-between cursor-pointer">
+                                        <div>
+                                            <div class="text-xs font-black text-sky-400 uppercase tracking-wider">💠 Diamond</div>
+                                            <div class="text-xl font-black text-white font-cinzel mt-1">₹30,000</div>
+                                            <ul class="mt-3 space-y-1 text-[11px] text-slate-300">
+                                                <li>• Wristband</li>
+                                                <li>• LED display</li>
+                                                <li>• Entrance banner</li>
+                                            </ul>
+                                        </div>
+                                        <span class="mt-3 inline-block text-[10px] font-bold text-sky-300 uppercase">Select Tier →</span>
+                                    </button>
+
+                                    <!-- 4. Gold Sponsor -->
+                                    <button type="button" onclick="selectSponsorTier('gold')" id="tier-card-gold"
+                                        class="sponsor-tier-card p-4 rounded-2xl border-2 border-amber-600/50 bg-slate-900/90 hover:border-amber-400 text-left transition-all flex flex-col justify-between cursor-pointer">
+                                        <div>
+                                            <div class="text-xs font-black text-amber-400 uppercase tracking-wider">⭐ Gold Sponsor</div>
+                                            <div class="text-xl font-black text-white font-cinzel mt-1">₹15,000</div>
+                                            <ul class="mt-3 space-y-1 text-[11px] text-slate-300">
+                                                <li>• LED display</li>
+                                                <li>• Entrance banner</li>
+                                            </ul>
+                                        </div>
+                                        <span class="mt-3 inline-block text-[10px] font-bold text-amber-300 uppercase">Select Tier →</span>
+                                    </button>
+
+                                    <!-- 5. Silver Sponsor -->
+                                    <button type="button" onclick="selectSponsorTier('silver')" id="tier-card-silver"
+                                        class="sponsor-tier-card p-4 rounded-2xl border-2 border-slate-700 bg-slate-900/90 hover:border-slate-400 text-left transition-all flex flex-col justify-between cursor-pointer">
+                                        <div>
+                                            <div class="text-xs font-black text-slate-300 uppercase tracking-wider">🛡️ Silver Sponsor</div>
+                                            <div class="text-xl font-black text-white font-cinzel mt-1">₹5,000</div>
+                                            <ul class="mt-3 space-y-1 text-[11px] text-slate-300">
+                                                <li>• Entrance banner</li>
+                                            </ul>
+                                        </div>
+                                        <span class="mt-3 inline-block text-[10px] font-bold text-slate-300 uppercase">Select Tier →</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Sponsorship Payment Details Panel -->
+                            <div id="sponsor-payment-panel" class="hidden bg-slate-950/95 border-2 border-amber-400/60 rounded-2xl p-5 sm:p-6 space-y-5 shadow-2xl">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+                                    <div>
+                                        <span class="text-[10px] font-black uppercase tracking-widest text-amber-400">Selected Sponsorship</span>
+                                        <h4 id="sponsor-selected-title" class="text-lg sm:text-xl font-black text-white font-cinzel">Event Sponsor</h4>
+                                        <p id="sponsor-selected-benefits" class="text-xs text-emerald-300 mt-0.5">Benefits: ...</p>
+                                    </div>
+                                    <div class="text-left sm:text-right">
+                                        <span class="text-[10px] text-slate-400 uppercase block">Sponsorship Contribution</span>
+                                        <div class="text-2xl sm:text-3xl font-black text-amber-400 font-cinzel">₹<span id="sponsor-selected-amount">1,00,000</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- Bank & UPI Details -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div class="bg-slate-900 px-3.5 py-2.5 rounded-xl border border-white/10">
+                                        <span class="text-slate-400 block text-[10px] uppercase">Account Name</span>
+                                        <strong class="text-amber-300 font-bold text-sm">The Kingdom Leaders</strong>
+                                    </div>
+                                    <div class="bg-slate-900 px-3.5 py-2.5 rounded-xl border border-white/10">
+                                        <span class="text-slate-400 block text-[10px] uppercase">Bank</span>
+                                        <strong class="text-white font-bold text-sm">Karur Vysya Bank</strong>
+                                    </div>
+                                    <div class="flex items-center justify-between bg-slate-900 px-3.5 py-2.5 rounded-xl border border-white/10">
+                                        <div>
+                                            <span class="text-slate-400 block text-[10px] uppercase">Account Number</span>
+                                            <strong class="text-white font-mono font-bold text-sm">1663010000000621</strong>
+                                        </div>
+                                        <button type="button" onclick="copyBankText('1663010000000621', this)" class="text-[10px] text-amber-400 hover:text-amber-300 font-bold px-2.5 py-1 rounded bg-white/5 border border-white/10 cursor-pointer">Copy</button>
+                                    </div>
+                                    <div class="flex items-center justify-between bg-slate-900 px-3.5 py-2.5 rounded-xl border border-white/10">
+                                        <div>
+                                            <span class="text-slate-400 block text-[10px] uppercase">IFSC Code</span>
+                                            <strong class="text-white font-mono font-bold text-sm">KVBL0001663</strong>
+                                        </div>
+                                        <button type="button" onclick="copyBankText('KVBL0001663', this)" class="text-[10px] text-amber-400 hover:text-amber-300 font-bold px-2.5 py-1 rounded bg-white/5 border border-white/10 cursor-pointer">Copy</button>
+                                    </div>
+                                </div>
+
+                                <!-- UPI Direct Pay & Big QR -->
+                                <div class="bg-gradient-to-r from-amber-500/15 via-slate-900 to-amber-500/15 p-4 rounded-2xl border border-amber-400/50 space-y-4">
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <div>
+                                            <span class="text-amber-400 block text-[10px] font-bold uppercase tracking-wider">Official UPI ID (GPay / PhonePe / Paytm)</span>
+                                            <span class="text-white font-mono font-black text-base select-all">paytm.s1ujuoz@pty</span>
+                                        </div>
+                                        <button type="button" onclick="copyBankText('paytm.s1ujuoz@pty', this)" class="text-xs text-slate-950 bg-amber-500 hover:bg-amber-400 font-black px-3.5 py-1.5 rounded-lg cursor-pointer">Copy UPI</button>
+                                    </div>
+                                    <a id="sponsor-upi-pay-btn" href="upi://pay?pa=paytm.s1ujuoz@pty&pn=The%20Kingdom%20Leaders&am=100000.00&cu=INR&tn=ARETE26%20Sponsor"
+                                        class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black py-3 px-4 rounded-xl text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow text-center">
+                                        <span>⚡ Open UPI App & Pay ₹<span id="sponsor-upi-amount">1,00,000</span></span>
+                                    </a>
+                                    <div class="text-center pt-2 border-t border-white/10">
+                                        <div class="inline-block bg-white p-3 rounded-2xl shadow-xl border-2 border-amber-400">
+                                            <img id="sponsor-upi-qr"
+                                                src="https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=upi%3A%2F%2Fpay%3Fpa%3Dpaytm.s1ujuoz%40pty%26pn%3DThe%2520Kingdom%2520Leaders%26am%3D100000.00%26cu%3DINR%26tn%3DARETE26%2520Sponsor"
+                                                alt="Scan & Pay Sponsorship via UPI"
+                                                class="w-44 h-44 sm:w-52 sm:h-52 mx-auto object-contain rounded-xl">
+                                        </div>
+                                        <div class="mt-2">
+                                            <span class="inline-flex items-center gap-1 bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full">
+                                                Scan QR to Pay ₹<span id="sponsor-qr-amount">1,00,000</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sponsor Dinner Preference & Guest Count -->
+                                <div class="bg-slate-900/90 rounded-2xl p-4 border border-amber-500/30 space-y-4">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-2">
+                                                Your Dinner Preference *
+                                            </label>
+                                            <div class="flex items-center gap-5 text-xs font-semibold text-slate-200">
+                                                <label class="flex items-center gap-2 cursor-pointer">
+                                                    <input type="radio" name="sponsor_food" value="Veg" checked class="text-emerald-500 focus:ring-emerald-400">
+                                                    <span>🥗 Veg</span>
+                                                </label>
+                                                <label class="flex items-center gap-2 cursor-pointer">
+                                                    <input type="radio" name="sponsor_food" value="Non-Veg" class="text-rose-500 focus:ring-rose-400">
+                                                    <span>🍗 Non-Veg</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="sponsor-guest-count" class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1.5">
+                                                How many guests are you bringing?
+                                            </label>
+                                            <input type="number" id="sponsor-guest-count" min="0" max="100" value="0" placeholder="Enter number of guests (e.g. 0, 2, 15)"
+                                                oninput="updateSponsorGuestFields()"
+                                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 text-white border border-slate-700 focus:border-amber-400 outline-none text-xs font-semibold font-mono">
+                                        </div>
+                                    </div>
+                                    <div id="sponsor-guests-container" class="hidden space-y-2.5 pt-3 border-t border-white/10"></div>
+                                </div>
+
+                                <!-- Brand Name & Mandatory UTR -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="sponsor-brand-name" class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1.5">
+                                            Brand / Company Name for Display
+                                        </label>
+                                        <input type="text" id="sponsor-brand-name" placeholder="Company name for Banner / LED"
+                                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 focus:border-amber-400 outline-none text-xs">
+                                    </div>
+                                    <div>
+                                        <label for="sponsor-payment-utr" class="block text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-1.5">
+                                            Payment Reference / UTR Number <span class="text-rose-400">*</span>
+                                        </label>
+                                        <input type="text" id="sponsor-payment-utr" required placeholder="Enter UTR / Transaction ID"
+                                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 focus:border-amber-400 outline-none text-xs font-mono">
+                                    </div>
+                                </div>
+
+                                <div class="text-[11px] text-slate-300 flex items-center justify-between flex-wrap gap-2">
+                                    <span>📞 For Sponsorship Enquiries: <strong class="text-amber-300">+91 94444 41900</strong></span>
+                                </div>
+
+                                <button type="button" id="btn-sponsor-submit" onclick="submitSponsorRegistration()"
+                                    class="w-full bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black py-4 px-8 rounded-2xl text-sm sm:text-base uppercase tracking-wider shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2">
+                                    <span id="sponsor-btn-text">👑 Confirm Sponsorship Registration (₹<span id="sponsor-btn-amount">1,00,000</span>) ➔</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -1469,51 +1732,343 @@
             initAretePage();
         }
 
-        // 2. Gateway Member Selection (Yes vs No)
+        // 2. Gateway Member / Non-Member / Sponsor Selection
         function selectMemberStatus(isMember) {
+            selectGatewayMode(isMember ? 'member' : 'non_member');
+        }
+
+        function selectGatewayMode(mode) {
             const btnYes = document.getElementById('btn-choice-yes');
             const btnNo = document.getElementById('btn-choice-no');
+            const btnSponsor = document.getElementById('btn-choice-sponsor');
             const lookupContainer = document.getElementById('member-phone-lookup');
             const nonMemberNotice = document.getElementById('non-member-notice');
+            const sponsorContainer = document.getElementById('sponsor-gateway-container');
             const hiddenIsMember = document.getElementById('form-is-member');
             const chapterSelect = document.getElementById('reg-chapter');
+            const fullForm = document.getElementById('arete-registration-form');
 
-            if (isMember) {
-                // Highlight Yes button
-                const fullForm = document.getElementById('arete-registration-form');
-                if (fullForm) fullForm.classList.add('hidden');
-                btnYes.classList.add('border-amber-500', 'bg-amber-500/10');
-                btnNo.classList.remove('border-amber-500', 'bg-amber-500/10');
+            // Reset button highlights & containers
+            [btnYes, btnNo, btnSponsor].forEach(b => {
+                if (b) b.classList.remove('border-amber-500', 'bg-amber-500/10', 'ring-2', 'ring-amber-400/50');
+            });
+            if (lookupContainer) lookupContainer.classList.add('hidden');
+            if (nonMemberNotice) nonMemberNotice.classList.add('hidden');
+            if (sponsorContainer) sponsorContainer.classList.add('hidden');
+            if (fullForm) fullForm.classList.add('hidden');
 
-                lookupContainer.classList.remove('hidden');
-                nonMemberNotice.classList.add('hidden');
-                hiddenIsMember.value = 'Yes';
+            if (mode === 'member') {
+                if (btnYes) btnYes.classList.add('border-amber-500', 'bg-amber-500/10');
+                if (lookupContainer) lookupContainer.classList.remove('hidden');
+                if (hiddenIsMember) hiddenIsMember.value = 'Yes';
 
-                // Focus phone input
                 setTimeout(() => {
                     const phoneInput = document.getElementById('lookup-phone-input');
                     if (phoneInput) phoneInput.focus();
                 }, 100);
+            } else if (mode === 'sponsor') {
+                if (btnSponsor) btnSponsor.classList.add('border-amber-500', 'bg-amber-500/10', 'ring-2', 'ring-amber-400/50');
+                if (sponsorContainer) sponsorContainer.classList.remove('hidden');
+
+                setTimeout(() => {
+                    const phoneInput = document.getElementById('sponsor-lookup-phone');
+                    if (phoneInput) phoneInput.focus();
+                }, 100);
             } else {
-                // Highlight No button
-                const fullForm = document.getElementById('arete-registration-form');
                 if (fullForm) {
                     fullForm.classList.remove('hidden');
                     setTimeout(() => {
                         fullForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }, 100);
                 }
-                btnNo.classList.add('border-amber-500', 'bg-amber-500/10');
-                btnYes.classList.remove('border-amber-500', 'bg-amber-500/10');
+                if (btnNo) btnNo.classList.add('border-amber-500', 'bg-amber-500/10');
+                if (nonMemberNotice) nonMemberNotice.classList.remove('hidden');
+                if (hiddenIsMember) hiddenIsMember.value = 'No';
 
-                lookupContainer.classList.add('hidden');
-                nonMemberNotice.classList.remove('hidden');
-                hiddenIsMember.value = 'No';
-
-                // Set Chapter to Non-TKL Member
                 if (chapterSelect) {
                     chapterSelect.value = 'Non-TKL Member';
                 }
+            }
+        }
+
+        // Sponsorship State & Tier Definitions (from Official Aréte'26 Flyer)
+        const SPONSOR_TIERS = {
+            event: {
+                key: 'event',
+                name: 'Event Sponsor',
+                amount: 100000,
+                benefits: 'MC announcement • Invitation • Event ticket • Wristband • LED display • Entrance banner'
+            },
+            platinum: {
+                key: 'platinum',
+                name: 'Platinum Sponsor',
+                amount: 50000,
+                benefits: 'Ticket • Wristband • LED display • Entrance banner'
+            },
+            diamond: {
+                key: 'diamond',
+                name: 'Diamond Sponsor',
+                amount: 30000,
+                benefits: 'Wristband • LED display • Entrance banner'
+            },
+            gold: {
+                key: 'gold',
+                name: 'Gold Sponsor',
+                amount: 15000,
+                benefits: 'LED display • Entrance banner'
+            },
+            silver: {
+                key: 'silver',
+                name: 'Silver Sponsor',
+                amount: 5000,
+                benefits: 'Entrance banner'
+            }
+        };
+
+        let verifiedSponsorMember = null;
+        let selectedSponsorTier = null;
+
+        function resetSponsorVerification() {
+            verifiedSponsorMember = null;
+            selectedSponsorTier = null;
+            document.getElementById('sponsor-tiers-panel').classList.add('hidden');
+            document.getElementById('sponsor-payment-panel').classList.add('hidden');
+            document.getElementById('sponsor-lookup-feedback').classList.add('hidden');
+            document.getElementById('sponsor-lookup-phone').value = '';
+            document.getElementById('sponsor-lookup-phone').focus();
+        }
+
+        function switchSponsorToMemberReg(phone) {
+            selectGatewayMode('non_member');
+            const mobileField = document.getElementById('reg-mobile');
+            if (mobileField && phone) {
+                mobileField.value = phone;
+            }
+        }
+
+        async function performSponsorMemberLookup() {
+            const phoneInput = document.getElementById('sponsor-lookup-phone');
+            const feedbackEl = document.getElementById('sponsor-lookup-feedback');
+            const btn = document.getElementById('btn-verify-sponsor');
+            const btnText = document.getElementById('sponsor-verify-btn-text');
+
+            const cleanPhone = (phoneInput ? phoneInput.value : '').replace(/\D/g, '').slice(-10);
+            if (cleanPhone.length < 10) {
+                feedbackEl.className = 'mt-4 p-4 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold';
+                feedbackEl.innerHTML = '⚠️ Please enter a valid 10-digit mobile number to search membership.';
+                feedbackEl.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.textContent = 'Searching... ⏳';
+            feedbackEl.classList.add('hidden');
+
+            try {
+                let lookupResult = { isMember: false };
+                if (window.TKL_SUPABASE && window.TKL_SUPABASE.registrations && window.TKL_SUPABASE.registrations.checkMemberByPhone) {
+                    lookupResult = await window.TKL_SUPABASE.registrations.checkMemberByPhone(cleanPhone);
+                }
+
+                if (lookupResult.isMember && lookupResult.member) {
+                    verifiedSponsorMember = lookupResult.member;
+                    document.getElementById('sponsor-member-name').textContent = verifiedSponsorMember.full_name || 'TKL Member';
+                    document.getElementById('sponsor-member-meta').textContent =
+                        `${verifiedSponsorMember.company || 'Entrepreneur'} • ${verifiedSponsorMember.role || 'Member'} • ${verifiedSponsorMember.referred_by || 'TKL Network'}`;
+
+                    const brandInput = document.getElementById('sponsor-brand-name');
+                    if (brandInput && !brandInput.value && verifiedSponsorMember.company) {
+                        brandInput.value = verifiedSponsorMember.company;
+                    }
+
+                    document.getElementById('sponsor-tiers-panel').classList.remove('hidden');
+                    selectSponsorTier('event');
+                } else {
+                    verifiedSponsorMember = null;
+                    document.getElementById('sponsor-tiers-panel').classList.add('hidden');
+                    feedbackEl.className = 'mt-4 p-5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-100 text-xs space-y-3';
+                    feedbackEl.innerHTML = `
+                        <div class="font-bold text-amber-300 text-sm">⚠️ Number Not Found in TKL Registered Members</div>
+                        <p class="text-slate-200 leading-relaxed">
+                            The mobile number <strong class="font-mono text-white">+91 ${escapeHtml(cleanPhone)}</strong> is not registered as a TKL Member yet. <strong>Kindly register as a member first</strong> to unlock Aréte’26 Sponsorship tiers.
+                        </p>
+                        <div class="flex flex-wrap gap-2.5 pt-1">
+                            <button type="button" onclick="switchSponsorToMemberReg('${escapeHtml(cleanPhone)}')"
+                                class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider cursor-pointer shadow">
+                                Register as Member Now ➔
+                            </button>
+                            <a href="register.html" target="_blank"
+                                class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold px-4 py-2.5 rounded-xl text-xs">
+                                Open Main Member Form ↗
+                            </a>
+                        </div>
+                    `;
+                    feedbackEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error('Sponsor lookup error:', err);
+                feedbackEl.className = 'mt-4 p-4 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs';
+                feedbackEl.textContent = 'Error checking membership. Please try again.';
+                feedbackEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Search Member 🔍';
+            }
+        }
+
+        function selectSponsorTier(tierKey) {
+            const tier = SPONSOR_TIERS[tierKey];
+            if (!tier) return;
+            selectedSponsorTier = tier;
+
+            document.querySelectorAll('.sponsor-tier-card').forEach(card => {
+                card.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-500/15');
+            });
+            const activeCard = document.getElementById(`tier-card-${tierKey}`);
+            if (activeCard) {
+                activeCard.classList.add('ring-2', 'ring-amber-400', 'bg-amber-500/15');
+            }
+
+            const amtFormatted = tier.amount.toLocaleString('en-IN');
+            document.getElementById('sponsor-selected-title').textContent = tier.name;
+            document.getElementById('sponsor-selected-benefits').textContent = `Benefits: ${tier.benefits}`;
+            document.getElementById('sponsor-selected-amount').textContent = amtFormatted;
+            document.getElementById('sponsor-upi-amount').textContent = amtFormatted;
+            document.getElementById('sponsor-qr-amount').textContent = amtFormatted;
+            document.getElementById('sponsor-btn-amount').textContent = amtFormatted;
+
+            const upiUri = `upi://pay?pa=paytm.s1ujuoz@pty&pn=The%20Kingdom%20Leaders&am=${tier.amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent('ARETE26 ' + tier.name)}`;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=${encodeURIComponent(upiUri)}`;
+
+            const upiBtn = document.getElementById('sponsor-upi-pay-btn');
+            if (upiBtn) upiBtn.href = upiUri;
+            const qrImg = document.getElementById('sponsor-upi-qr');
+            if (qrImg) qrImg.src = qrUrl;
+
+            const panel = document.getElementById('sponsor-payment-panel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function updateSponsorGuestFields() {
+            const inputEl = document.getElementById('sponsor-guest-count');
+            let count = parseInt(inputEl?.value || '0', 10) || 0;
+            if (count < 0) { count = 0; if (inputEl) inputEl.value = 0; }
+            if (count > 100) { count = 100; if (inputEl) inputEl.value = 100; }
+            const container = document.getElementById('sponsor-guests-container');
+            if (!container) return;
+
+            if (count <= 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+
+            container.classList.remove('hidden');
+            let html = '<div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Guest Details & Dinner Choice</div>';
+            for (let i = 1; i <= count; i++) {
+                html += `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-950/80 p-3 rounded-xl border border-white/10 items-center">
+                        <div class="sm:col-span-7">
+                            <input type="text" id="sponsor-guest-name-${i}" placeholder="Guest ${i} Full Name"
+                                class="w-full px-3 py-2 rounded-lg bg-slate-900 text-white border border-slate-700 focus:border-amber-400 outline-none text-xs">
+                        </div>
+                        <div class="sm:col-span-5 flex items-center gap-4 text-xs font-semibold text-slate-200 px-1">
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input type="radio" name="sponsor_guest_food_${i}" value="Veg" checked class="text-emerald-500">
+                                <span>🥗 Veg</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input type="radio" name="sponsor_guest_food_${i}" value="Non-Veg" class="text-rose-500">
+                                <span>🍗 Non-Veg</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        async function submitSponsorRegistration() {
+            if (!verifiedSponsorMember || !selectedSponsorTier) {
+                alert('Please verify your TKL Membership and select a sponsorship tier first.');
+                return;
+            }
+
+            const utrInput = document.getElementById('sponsor-payment-utr');
+            const utr = (utrInput ? utrInput.value : '').trim();
+            if (!utr || utr.length < 4) {
+                alert(`Payment Reference / UTR Number is mandatory. Please transfer ₹${selectedSponsorTier.amount.toLocaleString('en-IN')} and enter your UTR / transaction ID.`);
+                if (utrInput) utrInput.focus();
+                return;
+            }
+
+            const sponsorFood = document.querySelector('input[name="sponsor_food"]:checked')?.value || 'Veg';
+            const guestCount = parseInt(document.getElementById('sponsor-guest-count')?.value || '0', 10) || 0;
+            const totalParticipants = 1 + guestCount;
+
+            let vegCount = sponsorFood === 'Veg' ? 1 : 0;
+            let nonVegCount = sponsorFood === 'Non-Veg' ? 1 : 0;
+            const sponsorGuests = [];
+
+            for (let i = 1; i <= guestCount; i++) {
+                const gName = (document.getElementById(`sponsor-guest-name-${i}`)?.value || `Guest ${i}`).trim();
+                const gFood = document.querySelector(`input[name="sponsor_guest_food_${i}"]:checked`)?.value || 'Veg';
+                if (gFood === 'Veg') vegCount++;
+                else nonVegCount++;
+                sponsorGuests.push({ name: gName, food: gFood });
+            }
+
+            const brandName = (document.getElementById('sponsor-brand-name')?.value || verifiedSponsorMember.company || '').trim();
+            const submitBtn = document.getElementById('btn-sponsor-submit');
+            const btnText = document.getElementById('sponsor-btn-text');
+            submitBtn.disabled = true;
+            btnText.textContent = 'Recording Sponsorship... ⏳';
+
+            const m = verifiedSponsorMember;
+            const refId = `ARETE26-${Date.now().toString().slice(-6)}`;
+            const notes = [
+                `[ARETE 26 SUMMIT SPONSOR - REF: ${refId}]`,
+                `Sponsorship Tier: ${selectedSponsorTier.name} (₹${selectedSponsorTier.amount.toLocaleString('en-IN')})`,
+                `Food Preference: ${sponsorFood} (Total: ${vegCount} Veg, ${nonVegCount} Non-Veg)`,
+                `Benefits: ${selectedSponsorTier.benefits}`,
+                brandName ? `Display Brand: ${brandName}` : '',
+                `Payment UTR: ${utr}`,
+                `Chapter: ${m.referred_by || 'TKL Member'}`,
+                guestCount > 0 ? `Guests (${guestCount}): ${JSON.stringify(sponsorGuests)}` : 'No additional guests'
+            ].filter(Boolean).join(' | ');
+
+            const payload = {
+                eventName: ARETE_EVENT_TITLE,
+                eventId: ARETE_EVENT_ID,
+                entryType: `ARETE 26 • ${selectedSponsorTier.name}`,
+                name: m.full_name || 'TKL Sponsor',
+                company: brandName || m.company || '',
+                role: m.role || 'Sponsor',
+                phone: m.phone || '',
+                email: m.email || '',
+                pincode: m.pincode || '600014',
+                isExistingMember: 'Yes',
+                referredBy: m.referred_by || 'TKL Member',
+                additionalGuests: guestCount,
+                foodPreference: sponsorFood,
+                foodSummary: `${vegCount} Veg, ${nonVegCount} Non-Veg`,
+                totalCost: selectedSponsorTier.amount,
+                paymentStatus: 'Pending Verification',
+                notes: notes
+            };
+
+            try {
+                if (window.TKL_SUPABASE && window.TKL_SUPABASE.registrations && window.TKL_SUPABASE.registrations.save) {
+                    await window.TKL_SUPABASE.registrations.save(payload);
+                }
+                populateSuccessDetails(m.full_name || 'TKL Sponsor', refId, totalParticipants, selectedSponsorTier.amount, payload);
+            } catch (err) {
+                console.error('Sponsor submit error:', err);
+                populateSuccessDetails(m.full_name || 'TKL Sponsor', refId, totalParticipants, selectedSponsorTier.amount, payload);
+            } finally {
+                submitBtn.disabled = false;
+                btnText.innerHTML = `👑 Confirm Sponsorship Registration (₹<span id="sponsor-btn-amount">${selectedSponsorTier.amount.toLocaleString('en-IN')}</span>) ➔`;
             }
         }
 

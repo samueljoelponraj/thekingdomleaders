@@ -348,6 +348,18 @@
                         <div class="text-[10px] text-blue-400/80 truncate">Chapter Events</div>
                     </div>
 
+                    <!-- 3b. Event Sponsors -->
+                    <div id="filter-card-sponsor" onclick="selectRegFilterCard('sponsor')"
+                         title="Click to view Event Sponsors"
+                         class="reg-filter-card glass-card p-3 rounded-xl border border-white/10 bg-slate-900/60 hover:border-amber-400/50 hover:bg-amber-950/20 cursor-pointer transition-all hover:-translate-y-0.5 shadow-sm group">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-base">🤝</span>
+                            <span id="badge-filter-sponsor" class="text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded-full">0</span>
+                        </div>
+                        <div class="text-xs font-bold text-white group-hover:text-amber-300 transition-colors truncate">Event Sponsors</div>
+                        <div class="text-[10px] text-amber-400/80 truncate">ARÉTE'26 Tiers</div>
+                    </div>
+
                     <!-- 4. Central Chapter -->
                     <div id="filter-card-central" onclick="selectRegFilterCard('central')"
                          title="Click to filter Central Chapter registrations"
@@ -1785,6 +1797,7 @@
                 { id: 'all', activeClass: 'border-2 border-blue-500 bg-blue-950/50 shadow-md ring-1 ring-blue-500/40 transform -translate-y-0.5' },
                 { id: 'member', activeClass: 'border-2 border-amber-400 bg-amber-950/40 shadow-md ring-1 ring-amber-400/40 transform -translate-y-0.5' },
                 { id: 'event', activeClass: 'border-2 border-blue-400 bg-blue-950/40 shadow-md ring-1 ring-blue-400/40 transform -translate-y-0.5' },
+                { id: 'sponsor', activeClass: 'border-2 border-amber-400 bg-amber-950/40 shadow-md ring-1 ring-amber-400/40 transform -translate-y-0.5' },
                 { id: 'central', activeClass: 'border-2 border-orange-500 bg-orange-950/40 shadow-md ring-1 ring-orange-500/40 transform -translate-y-0.5' },
                 { id: 'west', activeClass: 'border-2 border-emerald-500 bg-emerald-950/40 shadow-md ring-1 ring-emerald-500/40 transform -translate-y-0.5' },
                 { id: 'south', activeClass: 'border-2 border-purple-500 bg-purple-950/40 shadow-md ring-1 ring-purple-500/40 transform -translate-y-0.5' },
@@ -1888,11 +1901,18 @@
             });
         }
 
+        function isSponsorRegistration(r) {
+            const entry = (r.entry_type || '').toLowerCase();
+            const notes = (r.notes || '').toLowerCase();
+            return entry.includes('sponsor') || notes.includes('summit sponsor') || notes.includes('sponsorship tier:');
+        }
+
         function updateFilterCardCounts() {
             const countAll = allRegistrations.length;
             const memberRegistrations = allRegistrations.filter(isMemberRegistration);
             const countMember = memberRegistrations.length;
             const countEvent = allRegistrations.filter(r => !isIntakeOnlyRegistration(r)).length;
+            const countSponsor = allRegistrations.filter(isSponsorRegistration).length;
 
             // Regional counts across all registrations
             const countCentral = allRegistrations.filter(r => getRegChapter(r) === 'central').length;
@@ -1929,6 +1949,7 @@
             setBadge('badge-filter-all', countAll);
             setBadge('badge-filter-member', countMember);
             setBadge('badge-filter-event', countEvent);
+            setBadge('badge-filter-sponsor', countSponsor);
             setBadge('badge-filter-central', countCentral);
             setBadge('badge-filter-west', countWest);
             setBadge('badge-filter-south', countSouth);
@@ -2124,6 +2145,8 @@
                 } else if (eventFilter === 'event') {
                     // Event Passes view includes all chapter meeting, launch, and summit attendees
                     matchEvent = !isIntakeOnlyRegistration(r);
+                } else if (eventFilter === 'sponsor') {
+                    matchEvent = isSponsorRegistration(r);
                 } else {
                     // Top chapter card clicked (central, west, south, north, east, ecr, redhills, annanagar)
                     matchEvent = (regChapter === eventFilter) || (r.event_name || '').toLowerCase().includes(eventFilter);
