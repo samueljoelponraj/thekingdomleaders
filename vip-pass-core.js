@@ -9,7 +9,8 @@
         'images/event sponsor/WhatsApp Image 2026-11-29 at 9.41.06 AM.jpeg',
         'images/event sponsor/WhatsApp Image 2026-11-29 at 9.44.47 AM.jpeg',
         'images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.17 AM (1).jpeg',
-        'images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.37 AM.jpeg'
+        'images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.37 AM.jpeg',
+        'images/event sponsor/Screenshot 2026-12-01 164134.png'
     ];
 
     const VIP_THEMES = {
@@ -40,13 +41,14 @@
 
     function loadImage(src) {
         return new Promise((resolve) => {
+            const resolvedSrc = (window.TKL_ASSETS && window.TKL_ASSETS[src]) ? window.TKL_ASSETS[src] : src;
             const img = new Image();
-            if (window.location.protocol !== 'file:') {
+            if (!resolvedSrc.startsWith('data:') && window.location.protocol !== 'file:') {
                 img.crossOrigin = 'anonymous';
             }
             img.onload = () => resolve(img);
             img.onerror = () => resolve(null);
-            img.src = src;
+            img.src = resolvedSrc;
         });
     }
 
@@ -323,10 +325,11 @@
         ctx.fillText('OFFICIAL EVENT SPONSORS', W / 2, 1288);
 
         const loadedSponsors = await Promise.all(SPONSOR_IMAGE_PATHS.map(loadImage));
-        const boxW = 212;
-        const boxH = 160;
-        const gap = 22;
-        const startX = (W - (boxW * 4 + gap * 3)) / 2;
+        const spCount = SPONSOR_IMAGE_PATHS.length;
+        const boxW = 168;
+        const boxH = 150;
+        const gap = 18;
+        const startX = (W - (boxW * spCount + gap * (spCount - 1))) / 2;
         const sponsorY = 1314;
 
         loadedSponsors.forEach((img, idx) => {

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -267,6 +267,10 @@
                 <button type="button" id="tab-btn-regs" onclick="switchTab('regs')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-blue-600 text-white shadow-md">
                     <span>📋 Registrations Form Data</span>
                     <span id="regs-badge-count" class="bg-blue-800 text-blue-100 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button type="button" id="tab-btn-checkin" onclick="switchTab('checkin')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60">
+                    <span>✅ Check-in Dashboard</span>
+                    <span id="checkin-badge-count" class="bg-emerald-900/60 text-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">0</span>
                 </button>
                 <button type="button" id="tab-btn-students" onclick="switchTab('students')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60">
                     <span>🎓 Student Nominations (VIII - XII)</span>
@@ -962,6 +966,92 @@
         </section>
 
         <!-- ==========================================
+             TAB CONTENT: CHECK-IN DASHBOARD (APPROVED ONLY)
+             ========================================== -->
+        <section id="tab-content-checkin" class="hidden space-y-5">
+            <!-- Header & Actions -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span>✅ ARÉTE'26 Live Check-in Dashboard</span>
+                        <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full uppercase">Approved Only</span>
+                    </h2>
+                    <p class="text-xs text-slate-400">Monitor live gate arrivals. Only <strong>Verified / Free / VIP Complimentary</strong> registrations are permitted to check in.</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <a href="checkin.html" target="_blank" class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl shadow transition-all flex items-center gap-1.5">
+                        <span>📷 Open Gate Scanner</span>
+                    </a>
+                    <button type="button" onclick="exportCheckinDashboardCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-2 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer">
+                        <span>📥 Export Check-in CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                <div class="glass-card rounded-2xl p-4 border border-white/10">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Approved Headcount</div>
+                    <div id="ci-stat-approved" class="text-2xl font-black text-white mt-1">0</div>
+                    <div id="ci-stat-approved-orders" class="text-[10px] text-slate-400 mt-0.5">0 Eligible Orders</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border border-emerald-500/30 bg-emerald-950/25">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Checked In</div>
+                    <div id="ci-stat-checkedin" class="text-2xl font-black text-emerald-300 mt-1">0</div>
+                    <div id="ci-stat-percent" class="text-[10px] text-emerald-400/80 mt-0.5">0% Arrived</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border border-amber-500/30 bg-amber-950/20">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Pending Arrival</div>
+                    <div id="ci-stat-pending" class="text-2xl font-black text-amber-300 mt-1">0</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">Approved & Waiting</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border border-rose-500/30 bg-rose-950/20">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Blocked / Unapproved</div>
+                    <div id="ci-stat-blocked" class="text-2xl font-black text-rose-300 mt-1">0</div>
+                    <div class="text-[10px] text-rose-300/70 mt-0.5">Needs Approval First</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border border-white/10 col-span-2 lg:col-span-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Arrived Meals</div>
+                    <div id="ci-stat-meals" class="text-sm font-black text-white mt-2">0 Veg • 0 Non-Veg</div>
+                    <div class="text-[10px] text-slate-400 mt-1">Checked-in Headcount</div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="glass-card rounded-2xl p-4 border border-white/10 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="setCheckinDashFilter('all')" id="cid-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer">All ARÉTE'26</button>
+                    <button type="button" onclick="setCheckinDashFilter('checkedin')" id="cid-filter-checkedin" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Checked In ✅</button>
+                    <button type="button" onclick="setCheckinDashFilter('pending')" id="cid-filter-pending" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Not Arrived ⏳</button>
+                    <button type="button" onclick="setCheckinDashFilter('blocked')" id="cid-filter-blocked" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-rose-300 cursor-pointer">Unapproved ⛔</button>
+                </div>
+                <input type="text" id="cid-search-input" oninput="renderCheckinDashboard()" placeholder="Search name, phone, company, or Ref ID..."
+                    class="glass-input px-3.5 py-2 rounded-xl text-xs w-full md:w-72">
+            </div>
+
+            <!-- Check-in Table -->
+            <div class="glass-card rounded-2xl border border-white/10 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] border-b border-white/10">
+                            <tr>
+                                <th class="py-3 px-4">Delegate</th>
+                                <th class="py-3 px-4">Ref ID</th>
+                                <th class="py-3 px-4">Passes</th>
+                                <th class="py-3 px-4">Approval Status</th>
+                                <th class="py-3 px-4">Check-in Status</th>
+                                <th class="py-3 px-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="checkin-dashboard-tbody" class="divide-y divide-white/5">
+                            <tr><td colspan="6" class="py-8 text-center text-slate-500">Loading check-in data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
              TAB CONTENT 4: STUDENT REGISTRATIONS (STANDARDS VIII TO XII)
              ========================================== -->
         <section id="tab-content-students" class="hidden space-y-4">
@@ -1127,6 +1217,27 @@
                 </div>
 
                 <!-- Status Update form -->
+                <!-- Digital Pass / VIP Pass Preview (Shown for ARÉTE 26 & VIP Passes) -->
+                <div id="modal-arete-pass-box" class="hidden bg-slate-900/80 p-4 rounded-xl border border-amber-500/40 space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span id="modal-pass-box-title" class="text-xs font-black uppercase tracking-wider text-amber-300">🎟️ ARÉTE'26 Digital Pass (JPG)</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="adminDownloadTicketJpg(activeRegistrationId)"
+                                class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs cursor-pointer shadow">
+                                📥 Download JPG
+                            </button>
+                            <button type="button" onclick="adminSendWhatsAppTicket(activeRegistrationId)"
+                                class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs cursor-pointer shadow">
+                                📲 Send WA JPG
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <img id="modal-detail-pass-preview" src="" alt="Delegate Pass Preview"
+                            class="w-56 sm:w-64 mx-auto rounded-xl border border-amber-400/50 shadow-xl hidden">
+                    </div>
+                </div>
+
                 <div class="border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
                         <label for="modal-update-status" class="text-xs text-slate-300 font-semibold">Change Status:</label>
@@ -1512,6 +1623,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="env-config.js"></script>
     <script src="supabase-client.js"></script>
+    <script src="ticket-assets.js"></script>
     <script src="ticket-generator.js"></script>
     <script>
         let allRegistrations = [];
@@ -1654,7 +1766,7 @@
 
         // 4. Tab Switching
         function switchTab(tab) {
-            const tabs = ['regs', 'students', 'events', 'settings'];
+            const tabs = ['regs', 'checkin', 'students', 'events', 'settings'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tab-btn-${t}`);
                 const content = document.getElementById(`tab-content-${t}`);
@@ -1676,6 +1788,11 @@
                 if (exportBtn) exportBtn.classList.remove('hidden');
                 if (exportStudentBtn) exportStudentBtn.classList.add('hidden');
                 if (addEventBtn) addEventBtn.classList.add('hidden');
+            } else if (tab === 'checkin') {
+                if (exportBtn) exportBtn.classList.add('hidden');
+                if (exportStudentBtn) exportStudentBtn.classList.add('hidden');
+                if (addEventBtn) addEventBtn.classList.add('hidden');
+                renderCheckinDashboard();
             } else if (tab === 'students') {
                 if (exportBtn) exportBtn.classList.add('hidden');
                 if (exportStudentBtn) exportStudentBtn.classList.remove('hidden');
@@ -1713,7 +1830,215 @@
 
         async function reloadCurrentData() {
             await Promise.all([loadRegistrations(), loadStudentRegistrations(), loadEvents()]);
+            renderCheckinDashboard();
             await initSupabaseHealth();
+        }
+
+        // ==========================================
+        // CHECK-IN DASHBOARD LOGIC (Approved Only)
+        // ==========================================
+        let checkinDashFilter = 'all';
+
+        function setCheckinDashFilter(filter) {
+            checkinDashFilter = filter;
+            ['all', 'checkedin', 'pending', 'blocked'].forEach(f => {
+                const btn = document.getElementById(`cid-filter-${f}`);
+                if (!btn) return;
+                if (f === filter) {
+                    btn.className = f === 'blocked'
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white cursor-pointer'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer';
+                } else {
+                    btn.className = f === 'blocked'
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-rose-300 cursor-pointer'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+                }
+            });
+            renderCheckinDashboard();
+        }
+
+        function parseCheckinMeals(r) {
+            const notes = String(r.notes || '');
+            const total = 1 + (parseInt(r.additional_guests, 10) || 0);
+            const vegMatch = notes.match(/(\d+)\s*Veg/i);
+            const nonVegMatch = notes.match(/(\d+)\s*Non-Veg/i);
+            return {
+                veg: vegMatch ? parseInt(vegMatch[1], 10) : (notes.toLowerCase().includes('non-veg') ? 0 : total),
+                nonVeg: nonVegMatch ? parseInt(nonVegMatch[1], 10) : (notes.toLowerCase().includes('non-veg') && !vegMatch ? total : 0)
+            };
+        }
+
+        function renderCheckinDashboard() {
+            const areteList = (allRegistrations || []).filter(isAreteRegistration);
+            const regsApi = window.TKL_SUPABASE && window.TKL_SUPABASE.registrations;
+
+            let approvedOrders = 0;
+            let approvedHeadcount = 0;
+            let checkedInHeadcount = 0;
+            let blockedHeadcount = 0;
+            let vegArrived = 0;
+            let nonVegArrived = 0;
+
+            areteList.forEach(r => {
+                const passes = 1 + (parseInt(r.additional_guests, 10) || 0);
+                const approved = regsApi ? regsApi.isApprovedForCheckin(r) : false;
+                const ci = regsApi ? regsApi.parseCheckinStatus(r) : { checkedIn: false };
+
+                if (approved) {
+                    approvedOrders++;
+                    approvedHeadcount += passes;
+                    if (ci.checkedIn) {
+                        checkedInHeadcount += passes;
+                        const meals = parseCheckinMeals(r);
+                        vegArrived += meals.veg;
+                        nonVegArrived += meals.nonVeg;
+                    }
+                } else {
+                    blockedHeadcount += passes;
+                }
+            });
+
+            const pendingArrival = Math.max(0, approvedHeadcount - checkedInHeadcount);
+            const pct = approvedHeadcount > 0 ? Math.round((checkedInHeadcount / approvedHeadcount) * 100) : 0;
+
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('checkin-badge-count', checkedInHeadcount);
+            setText('ci-stat-approved', approvedHeadcount);
+            setText('ci-stat-approved-orders', `${approvedOrders} Approved Orders`);
+            setText('ci-stat-checkedin', checkedInHeadcount);
+            setText('ci-stat-percent', `${pct}% Arrived`);
+            setText('ci-stat-pending', pendingArrival);
+            setText('ci-stat-blocked', blockedHeadcount);
+            setText('ci-stat-meals', `${vegArrived} Veg • ${nonVegArrived} Non-Veg`);
+
+            const tbody = document.getElementById('checkin-dashboard-tbody');
+            if (!tbody) return;
+
+            const search = (document.getElementById('cid-search-input')?.value || '').toLowerCase().trim();
+            const filtered = areteList.filter(r => {
+                const approved = regsApi ? regsApi.isApprovedForCheckin(r) : false;
+                const ci = regsApi ? regsApi.parseCheckinStatus(r) : { checkedIn: false };
+
+                if (checkinDashFilter === 'checkedin' && !(approved && ci.checkedIn)) return false;
+                if (checkinDashFilter === 'pending' && !(approved && !ci.checkedIn)) return false;
+                if (checkinDashFilter === 'blocked' && approved) return false;
+
+                if (search) {
+                    const txt = `${r.full_name || ''} ${r.phone || ''} ${r.company || ''} ${r.notes || ''}`.toLowerCase();
+                    if (!txt.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500">No matching ARÉTE\'26 registrations found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                const refId = regsApi ? regsApi.extractRefId(r) : 'ARETE26';
+                const approved = regsApi ? regsApi.isApprovedForCheckin(r) : false;
+                const ci = regsApi ? regsApi.parseCheckinStatus(r) : { checkedIn: false };
+                const passes = 1 + (parseInt(r.additional_guests, 10) || 0);
+
+                const approvalBadge = approved
+                    ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">✓ ${escapeHtml(r.payment_status || 'Verified')}</span>`
+                    : `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">⛔ ${escapeHtml(r.payment_status || 'Pending')}</span>`;
+
+                const checkinBadge = ci.checkedIn
+                    ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">✅ ${escapeHtml(ci.timestamp)}</span>`
+                    : (approved
+                        ? `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">⏳ Not Arrived</span>`
+                        : `<span class="text-slate-500 text-[10px] font-semibold">Blocked until approved</span>`);
+
+                let actionHtml = '';
+                if (!approved) {
+                    actionHtml = `<button type="button" onclick="adminQuickApprove('${escapeHtml(r.id)}')" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 font-bold px-2.5 py-1 rounded-lg text-[10px] cursor-pointer transition-all">Approve</button>`;
+                } else if (!ci.checkedIn) {
+                    actionHtml = `<button type="button" onclick="adminQuickCheckIn('${escapeHtml(r.id)}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3 py-1 rounded-lg text-[10px] cursor-pointer transition-all">✅ Check In</button>`;
+                } else {
+                    actionHtml = `<button type="button" onclick="viewRegistrationDetail('${escapeHtml(r.id)}')" class="text-[10px] text-slate-400 hover:text-white underline cursor-pointer">View</button>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-800/40 transition-colors">
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-white">${escapeHtml(r.full_name || 'Delegate')}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(r.phone || '')} • ${escapeHtml(r.entry_type || '')}</div>
+                        </td>
+                        <td class="py-3 px-4 font-mono text-amber-300 font-bold">${escapeHtml(refId)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-200">${passes}</td>
+                        <td class="py-3 px-4">${approvalBadge}</td>
+                        <td class="py-3 px-4">${checkinBadge}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">${actionHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function adminQuickApprove(regId) {
+            const reg = allRegistrations.find(r => String(r.id) === String(regId));
+            if (!reg) return;
+            if (!confirm(`Approve & mark "${reg.full_name}" as Verified so they can check in?`)) return;
+            const res = await window.TKL_SUPABASE.registrations.updateStatus(regId, 'Verified');
+            if (res && res.success) {
+                reg.payment_status = 'Verified';
+                renderCheckinDashboard();
+                filterRegistrations();
+                updateDashboardMetrics();
+            } else {
+                alert('Could not update status. Please check Supabase connection.');
+            }
+        }
+
+        async function adminQuickCheckIn(regId) {
+            const reg = allRegistrations.find(r => String(r.id) === String(regId));
+            if (!reg) return;
+            const res = await window.TKL_SUPABASE.registrations.checkIn(reg, 'Admin Dashboard');
+            if (res.notApproved) {
+                alert(`Blocked: "${reg.full_name}" has status "${res.paymentStatus}". Only Approved / Verified registrations can check in.`);
+                return;
+            }
+            if (res.success) {
+                const idx = allRegistrations.findIndex(r => String(r.id) === String(regId));
+                if (idx >= 0) allRegistrations[idx] = res.record;
+                renderCheckinDashboard();
+            } else if (res.alreadyCheckedIn) {
+                alert(`Already checked in at ${res.status.timestamp}`);
+            }
+        }
+
+        function exportCheckinDashboardCSV() {
+            const regsApi = window.TKL_SUPABASE && window.TKL_SUPABASE.registrations;
+            const areteList = (allRegistrations || []).filter(isAreteRegistration);
+            if (areteList.length === 0) {
+                alert('No ARÉTE\'26 registrations to export.');
+                return;
+            }
+            const headers = ['Ref ID', 'Name', 'Phone', 'Entry Type', 'Passes', 'Approval Status', 'Checked In', 'Check-in Time', 'Desk'];
+            const rows = areteList.map(r => {
+                const refId = regsApi ? regsApi.extractRefId(r) : '';
+                const approved = regsApi ? regsApi.isApprovedForCheckin(r) : false;
+                const ci = regsApi ? regsApi.parseCheckinStatus(r) : { checkedIn: false };
+                const passes = 1 + (parseInt(r.additional_guests, 10) || 0);
+                return [
+                    refId,
+                    `"${(r.full_name || '').replace(/"/g, '""')}"`,
+                    `"'${r.phone || ''}"`,
+                    `"${(r.entry_type || '').replace(/"/g, '""')}"`,
+                    passes,
+                    `"${approved ? 'Approved (' + (r.payment_status || 'Verified') + ')' : 'Blocked (' + (r.payment_status || 'Pending') + ')'}"`,
+                    ci.checkedIn ? 'Yes' : 'No',
+                    `"${ci.timestamp || ''}"`,
+                    `"${ci.volunteer || ''}"`
+                ].join(',');
+            });
+            const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ARETE26-Checkin-Dashboard-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
         }
 
         // 6. Registrations Management & Filter Cards Logic
@@ -1731,10 +2056,14 @@
             const ref = (r.referred_by || '').toLowerCase();
             return en.includes('arete') || 
                    et.includes('arete') || 
+                   et.includes('vip') ||
                    eid === '05e95786-0cf7-4dd3-8c42-5a246a153138' ||
                    notes.includes('arete 2026') ||
                    notes.includes('arete 26') ||
-                   ref.includes('arete');
+                   notes.includes('arete26') ||
+                   notes.includes('vip pass') ||
+                   ref.includes('arete') ||
+                   ref.includes('vip');
         }
 
         function isIntakeOnlyRegistration(r) {
@@ -2045,13 +2374,24 @@
                     const chapterBadge = `<span class="inline-flex items-center gap-1 ${chMeta.cls} text-[10px] font-bold px-2 py-0.5 rounded-full border">📍 ${chMeta.label}</span>`;
 
                     const isExisting = (reg.is_existing_member || '').toLowerCase() === 'yes';
-                    const categoryBadge = isArete
+                    const vipMeta = `${reg.entry_type || ''} ${reg.referred_by || ''} ${reg.notes || ''}`.toLowerCase();
+                    let vipRowBadge = '';
+                    if (vipMeta.includes('vip')) {
+                        if (vipMeta.includes('maroon') || vipMeta.includes('ias') || vipMeta.includes('ips') || vipMeta.includes('govt')) {
+                            vipRowBadge = `<span class="inline-flex items-center gap-1 bg-red-900/80 text-amber-300 border border-red-500/60 text-[10px] font-bold px-2 py-0.5 rounded-full">🏛️ VIP • Maroon</span>`;
+                        } else if (vipMeta.includes('green') || vipMeta.includes('church') || vipMeta.includes('pastor') || vipMeta.includes('bishop')) {
+                            vipRowBadge = `<span class="inline-flex items-center gap-1 bg-emerald-900/80 text-amber-300 border border-emerald-500/60 text-[10px] font-bold px-2 py-0.5 rounded-full">⛪ VIP • Green</span>`;
+                        } else {
+                            vipRowBadge = `<span class="inline-flex items-center gap-1 bg-blue-900/80 text-amber-300 border border-blue-500/60 text-[10px] font-bold px-2 py-0.5 rounded-full">💼 VIP • Blue</span>`;
+                        }
+                    }
+                    const categoryBadge = vipRowBadge || (isArete
                         ? (isExisting
                             ? `<span class="inline-flex items-center gap-1 bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold px-2 py-0.5 rounded-full">⭐ ARETE 26 • Member</span>`
                             : `<span class="inline-flex items-center gap-1 bg-gradient-to-r from-amber-500/20 to-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-[10px] font-bold px-2 py-0.5 rounded-full">👑 New Member (ARETE 26)</span>`)
                         : (isMember
                             ? `<span class="inline-flex items-center gap-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">👑 Member Network</span>`
-                            : `<span class="inline-flex items-center gap-1 bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">🎫 Event Pass</span>`);
+                            : `<span class="inline-flex items-center gap-1 bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">🎫 Event Pass</span>`));
 
                     const foodPref = getRegFoodPreference(reg);
                     const foodBadge = foodPref
@@ -2360,6 +2700,44 @@
             }
 
             document.getElementById('modal-reg-detail').classList.remove('hidden');
+
+            // Render VIP / Delegate Pass preview inside modal if Aréte'26 or VIP
+            const passBox = document.getElementById('modal-arete-pass-box');
+            const passPreview = document.getElementById('modal-detail-pass-preview');
+            const passTitle = document.getElementById('modal-pass-box-title');
+            if (passBox && passPreview) {
+                if (isAreteReg && window.TKL_TICKET) {
+                    const norm = window.TKL_TICKET.normalizeTicketData(reg);
+                    if (norm.isVip && norm.vipTheme) {
+                        const boxStyles = {
+                            maroon: 'p-4 rounded-xl border-2 border-red-500/70 bg-gradient-to-br from-[#7f1d1d]/70 via-[#450a0a]/90 to-slate-950 space-y-3',
+                            green: 'p-4 rounded-xl border-2 border-emerald-500/70 bg-gradient-to-br from-[#166534]/70 via-[#052e16]/90 to-slate-950 space-y-3',
+                            blue: 'p-4 rounded-xl border-2 border-blue-500/70 bg-gradient-to-br from-[#1e40af]/70 via-[#172554]/90 to-slate-950 space-y-3'
+                        };
+                        passBox.className = boxStyles[norm.vipTheme.key] || boxStyles.maroon;
+                    } else {
+                        passBox.className = 'bg-slate-900/80 p-4 rounded-xl border border-amber-500/40 space-y-3';
+                    }
+                    if (passTitle) {
+                        passTitle.textContent = norm.isVip
+                            ? `👑 ${norm.vipTheme.label} (${norm.vipTheme.key.toUpperCase()} JPG)`
+                            : `🎟️ ARÉTE'26 Delegate Pass (JPG)`;
+                    }
+                    passBox.classList.remove('hidden');
+                    passPreview.classList.add('hidden');
+                    window.TKL_TICKET.generateTicketJpgDataUrl(reg).then(url => {
+                        if (String(activeRegistrationId) === String(id) && url) {
+                            passPreview.src = url;
+                            passPreview.classList.remove('hidden');
+                        }
+                    }).catch((err) => {
+                        console.warn('Pass preview warning:', err);
+                    });
+                } else {
+                    passBox.classList.add('hidden');
+                    passPreview.src = '';
+                }
+            }
         }
 
         function closeRegModal() {

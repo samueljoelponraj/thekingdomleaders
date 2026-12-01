@@ -1,4 +1,4 @@
-﻿/**
+/**
  * The Kingdom Leaders (TKL) - Supabase Integration Client
  * Provides centralized data layer for:
  * 1. Event Registrations (West Chapter, Central Chapter, Custom Events)
@@ -760,10 +760,28 @@
         },
 
         /**
+         * Only approved registrations (Verified, Free, VIP Complimentary) may check in
+         */
+        isApprovedForCheckin(record) {
+            if (!record) return false;
+            const s = String(record.payment_status || record.paymentStatus || '').toLowerCase().trim();
+            return s === 'verified' || s === 'approved' || s === 'free' || s === 'vip complimentary';
+        },
+
+        /**
          * Mark an attendee registration as checked in at the venue gate
          */
         async checkIn(record, volunteerName = 'Gate Desk') {
             if (!record) return { success: false, error: 'Invalid record' };
+
+            if (!this.isApprovedForCheckin(record)) {
+                return {
+                    success: false,
+                    notApproved: true,
+                    paymentStatus: record.payment_status || record.paymentStatus || 'Pending',
+                    record
+                };
+            }
 
             const currentStatus = this.parseCheckinStatus(record);
             if (currentStatus.checkedIn) {

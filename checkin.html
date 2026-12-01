@@ -479,7 +479,17 @@
             }
 
             const confirmBtn = document.getElementById('btn-confirm-checkin');
-            if (status.checkedIn) {
+            const isApproved = window.TKL_SUPABASE.registrations.isApprovedForCheckin(record);
+
+            if (!isApproved) {
+                playTone('error');
+                if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+                card.className = 'rounded-3xl p-5 sm:p-6 border-2 shadow-2xl space-y-4 bg-rose-950/70 border-rose-500 text-rose-100';
+                document.getElementById('val-status-icon').textContent = '⛔';
+                document.getElementById('val-status-badge').textContent = 'NOT APPROVED • CHECK-IN BLOCKED';
+                document.getElementById('val-status-sub').textContent = `Status is "${record.payment_status || 'Pending'}". Only Verified / Approved registrations can check in.`;
+                confirmBtn.classList.add('hidden');
+            } else if (status.checkedIn) {
                 playTone('warn');
                 if (navigator.vibrate) navigator.vibrate([100, 60, 100]);
                 card.className = 'rounded-3xl p-5 sm:p-6 border-2 shadow-2xl space-y-4 bg-amber-950/60 border-amber-500 text-amber-100';
@@ -526,6 +536,9 @@
                 document.getElementById('val-status-badge').textContent = 'CHECK-IN COMPLETE!';
                 document.getElementById('val-status-sub').textContent = `Checked in at ${res.timestamp} by ${volunteer}`;
                 btn.classList.add('hidden');
+            } else if (res.notApproved) {
+                alert(`Check-in blocked: Registration status is "${res.paymentStatus}". Only Approved / Verified registrations can check in.`);
+                validateQuery(currentValidatedRecord.phone || window.TKL_SUPABASE.registrations.extractRefId(currentValidatedRecord));
             } else if (res.alreadyCheckedIn) {
                 alert(`Already checked in at ${res.status.timestamp}`);
                 validateQuery(currentValidatedRecord.phone || window.TKL_SUPABASE.registrations.extractRefId(currentValidatedRecord));
@@ -616,12 +629,15 @@
             tbody.innerHTML = filtered.map(r => {
                 const refId = window.TKL_SUPABASE.registrations.extractRefId(r);
                 const status = window.TKL_SUPABASE.registrations.parseCheckinStatus(r);
+                const isApproved = window.TKL_SUPABASE.registrations.isApprovedForCheckin(r);
                 const passes = 1 + (parseInt(r.additional_guests, 10) || 0);
-                const statusPill = status.checkedIn
-                    ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">✓ ${escapeHtml(status.timestamp)}</span>`
-                    : `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Pending</span>`;
+                const statusPill = !isApproved
+                    ? `<span class="bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">⛔ ${escapeHtml(r.payment_status || 'Pending')}</span>`
+                    : (status.checkedIn
+                        ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">✓ ${escapeHtml(status.timestamp)}</span>`
+                        : `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">Approved • Pending</span>`);
 
-                const actionBtn = status.checkedIn
+                const actionBtn = (!isApproved || status.checkedIn)
                     ? `<button type="button" onclick="validateQuery('${escapeHtml(refId)}')" class="text-[10px] text-slate-400 hover:text-white underline cursor-pointer">View</button>`
                     : `<button type="button" onclick="validateQuery('${escapeHtml(refId)}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-[10px] cursor-pointer">Check In</button>`;
 

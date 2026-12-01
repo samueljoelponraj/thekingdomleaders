@@ -6,6 +6,27 @@
 (function (window) {
     'use strict';
 
+    const SPONSOR_IMAGE_PATHS = [
+        'images/event sponsor/WhatsApp Image 2026-11-29 at 9.41.06 AM.jpeg',
+        'images/event sponsor/WhatsApp Image 2026-11-29 at 9.44.47 AM.jpeg',
+        'images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.17 AM (1).jpeg',
+        'images/event sponsor/WhatsApp Image 2026-11-29 at 9.45.37 AM.jpeg',
+        'images/event sponsor/Screenshot 2026-12-01 164134.png'
+    ];
+
+    function loadImage(src) {
+        return new Promise((resolve) => {
+            const resolvedSrc = (window.TKL_ASSETS && window.TKL_ASSETS[src]) ? window.TKL_ASSETS[src] : src;
+            const img = new Image();
+            if (!resolvedSrc.startsWith('data:') && window.location.protocol !== 'file:') {
+                img.crossOrigin = 'anonymous';
+            }
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = resolvedSrc;
+        });
+    }
+
     /**
      * Helper to draw a rounded rectangle on CanvasRenderingContext2D
      */
@@ -100,7 +121,8 @@
      * Extract normalized ticket data from a registration record or raw payload
      */
     function normalizeTicketData(input) {
-        const notes = String(input.notes || '');
+        if (input && input._normalized) return input;
+        const notes = String((input && input.notes) || '');
         let refId = input.refId || input.ref || '';
         if (!refId) {
             const m = notes.match(/ARETE26-[A-Z0-9]{4,10}/i);
@@ -137,9 +159,30 @@
         }
         if (!chapter) chapter = input.referred_by || input.referredBy || 'TKL Network';
 
-        const category = (input.isExistingMember === 'Yes' || input.is_existing_member === 'Yes' || (input.entry_type || '').toLowerCase().includes('member'))
-            ? 'TKL MEMBER PASS'
-            : 'DELEGATE PASS';
+        const entryLower = String(input.entry_type || input.entryType || '').toLowerCase();
+        const refLower = String(input.referred_by || input.referredBy || '').toLowerCase();
+        const notesLower = notes.toLowerCase();
+        const combinedMeta = `${entryLower} ${refLower} ${notesLower}`;
+
+        let vipTheme = null;
+        if (combinedMeta.includes('vip')) {
+            if (combinedMeta.includes('maroon') || combinedMeta.includes('ias') || combinedMeta.includes('ips') || combinedMeta.includes('govt')) {
+                vipTheme = { key: 'maroon', label: 'VIP • IAS / IPS / GOVT OFFICIAL', bgHex: '#450a0a', accentHex: '#7f1d1d' };
+            } else if (combinedMeta.includes('green') || combinedMeta.includes('church') || combinedMeta.includes('pastor') || combinedMeta.includes('bishop')) {
+                vipTheme = { key: 'green', label: 'VIP • CHURCH / PASTOR / BISHOP', bgHex: '#052e16', accentHex: '#166534' };
+            } else if (combinedMeta.includes('blue') || combinedMeta.includes('business')) {
+                vipTheme = { key: 'blue', label: 'VIP • BUSINESS LEADER', bgHex: '#172554', accentHex: '#1e40af' };
+            } else {
+                vipTheme = { key: 'maroon', label: 'ARÉTE 26 • VIP PASS', bgHex: '#450a0a', accentHex: '#7f1d1d' };
+            }
+        }
+
+        const isVip = !!vipTheme;
+        const category = isVip
+            ? vipTheme.label
+            : ((input.isExistingMember === 'Yes' || input.is_existing_member === 'Yes' || entryLower.includes('member'))
+                ? 'TKL MEMBER PASS'
+                : 'DELEGATE PASS');
 
         const baseUrl = (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file'))
             ? window.location.origin
@@ -148,6 +191,7 @@
         const ticketUrl = `${baseUrl}/ticket.html?ref=${encodeURIComponent(refId)}${phone ? '&p=' + encodeURIComponent(phone) : ''}`;
 
         return {
+            _normalized: true,
             refId,
             fullName,
             company,
@@ -160,18 +204,180 @@
             foodSummary,
             chapter,
             category,
+            isVip,
+            vipTheme,
             scanUrl,
             ticketUrl
         };
     }
 
     /**
-     * Generate High-Resolution 1080x1520 JPG Ticket Data URL
+     * Generate High-Resolution JPG Ticket Data URL (Normal or Color-Themed VIP Pass)
      */
-    async function generateTicketJpgDataUrl(rawData) {
+    async function generateTicketJpgDataUrl(rawData, opts = {}) {
         const data = normalizeTicketData(rawData);
+        const skipImages = !!opts.skipImages;
+
+        // If VIP Pass, render using VIP Maroon/Green/Blue layout with TKL Logo & Assistance Footer
+        if (data.isVip && data.vipTheme) {
+            const theme = data.vipTheme;
+            const W = 1080;
+            const H = 1660;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+            bgGrad.addColorStop(0, theme.accentHex);
+            bgGrad.addColorStop(0.55, theme.bgHex);
+            bgGrad.addColorStop(1, '#020617');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 8;
+            roundRect(ctx, 32, 32, W - 64, H - 64, 40);
+            ctx.stroke();
+
+            if (!skipImages) {
+                const logoImg = await loadImage('images/tkl logo.jpeg');
+                if (logoImg) {
+                    const logoSize = 96;
+                    const lx = W / 2;
+                    const ly = 112;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, logoSize / 2, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.clip();
+                    ctx.drawImage(logoImg, lx - logoSize / 2, ly - logoSize / 2, logoSize, logoSize);
+                    ctx.restore();
+
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, logoSize / 2, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+                }
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = '800 22px system-ui, sans-serif';
+            ctx.fillText('THE KINGDOM LEADERS PRESENTS', W / 2, 198);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 72px Georgia, serif';
+            ctx.fillText("ARÉTE '26", W / 2, 274);
+
+            ctx.fillStyle = '#fbbf24';
+            roundRect(ctx, 160, 304, W - 320, 58, 29);
+            ctx.fill();
+            ctx.fillStyle = '#020617';
+            ctx.font = '900 24px system-ui, sans-serif';
+            ctx.fillText(theme.label, W / 2, 342);
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+            roundRect(ctx, 84, 396, W - 168, 260, 28);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = '800 20px system-ui, sans-serif';
+            ctx.fillText('HONORED VIP DELEGATE', W / 2, 444);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 54px system-ui, sans-serif';
+            ctx.fillText(data.fullName.toUpperCase().slice(0, 28), W / 2, 514);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '800 32px system-ui, sans-serif';
+            ctx.fillText((data.role || 'VIP GUEST').toUpperCase().slice(0, 38), W / 2, 570);
+
+            if (data.company && data.company !== data.role) {
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 24px system-ui, sans-serif';
+                ctx.fillText(data.company.slice(0, 48), W / 2, 616);
+            }
+
+            const qrCanvas = await createQrCanvas(data.scanUrl, 330);
+            const qrSize = 330;
+            const qrX = (W - qrSize) / 2;
+            const qrY = 696;
+            ctx.fillStyle = '#ffffff';
+            roundRect(ctx, qrX - 24, qrY - 24, qrSize + 48, qrSize + 48, 28);
+            ctx.fill();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            if (qrCanvas) {
+                ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+            }
+
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = '800 26px monospace';
+            ctx.fillText(data.refId, W / 2, qrY + qrSize + 64);
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            roundRect(ctx, 84, 1130, W - 168, 108, 22);
+            ctx.fill();
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '800 23px system-ui, sans-serif';
+            ctx.fillText('FRIDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, 1174);
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '600 21px system-ui, sans-serif';
+            ctx.fillText('CSI Synod Centre, 5 Whites Rd, Royapettah, Chennai', W / 2, 1212);
+
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = '800 20px system-ui, sans-serif';
+            ctx.fillText('OFFICIAL EVENT SPONSORS', W / 2, 1288);
+
+            const loadedSponsors = skipImages ? [] : await Promise.all(SPONSOR_IMAGE_PATHS.map(loadImage));
+            const spCount = SPONSOR_IMAGE_PATHS.length;
+            const spBoxW = 168;
+            const spBoxH = 150;
+            const spGap = 18;
+            const spStartX = (W - (spBoxW * spCount + spGap * (spCount - 1))) / 2;
+            const spY = 1314;
+
+            for (let idx = 0; idx < spCount; idx++) {
+                const bx = spStartX + idx * (spBoxW + spGap);
+                ctx.fillStyle = '#ffffff';
+                roundRect(ctx, bx, spY, spBoxW, spBoxH, 18);
+                ctx.fill();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                const img = loadedSponsors[idx];
+                if (img) {
+                    const pad = 12;
+                    const ratio = Math.min((spBoxW - pad * 2) / img.width, (spBoxH - pad * 2) / img.height);
+                    const dw = img.width * ratio;
+                    const dh = img.height * ratio;
+                    ctx.drawImage(img, bx + (spBoxW - dw) / 2, spY + (spBoxH - dh) / 2, dw, dh);
+                }
+            }
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '700 24px system-ui, sans-serif';
+            ctx.fillText('For any assistance: Jacob Bagyados  •  9444441900', W / 2, 1554);
+
+            try {
+                return canvas.toDataURL('image/jpeg', 0.95);
+            } catch (secErr) {
+                if (!skipImages) return generateTicketJpgDataUrl(rawData, { skipImages: true });
+                throw secErr;
+            }
+        }
+
         const W = 1080;
-        const H = 1520;
+        const H = 1740;
 
         const canvas = document.createElement('canvas');
         canvas.width = W;
@@ -326,14 +532,15 @@
         ctx.fillText('SCAN THIS QR AT VENUE ENTRANCE DESK', W / 2, qrBoxY + qrBoxSize + 44);
 
         // 9. Venue & Date Footer Strip
-        const footY = H - 210;
+        const footY = 1280;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
-        roundRect(ctx, 88, footY, W - 176, 130, 22);
+        roundRect(ctx, 88, footY, W - 176, 126, 22);
         ctx.fill();
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
+        ctx.textAlign = 'center';
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 24px system-ui, -apple-system, sans-serif';
         ctx.fillText('FRIDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, footY + 48);
@@ -342,7 +549,46 @@
         ctx.font = '600 22px system-ui, -apple-system, sans-serif';
         ctx.fillText('CSI Synod Centre, 5 Whites Rd, Royapettah, Chennai', W / 2, footY + 90);
 
-        return canvas.toDataURL('image/jpeg', 0.95);
+        // 10. Official Event Sponsors Strip (Normal Pass — no assistance number)
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = '800 20px system-ui, -apple-system, sans-serif';
+        ctx.fillText('OFFICIAL EVENT SPONSORS', W / 2, 1458);
+
+        const loadedSponsors = skipImages ? [] : await Promise.all(SPONSOR_IMAGE_PATHS.map(loadImage));
+        const spCount = SPONSOR_IMAGE_PATHS.length;
+        const spBoxW = 168;
+        const spBoxH = 150;
+        const spGap = 18;
+        const spStartX = (W - (spBoxW * spCount + spGap * (spCount - 1))) / 2;
+        const spY = 1484;
+
+        for (let idx = 0; idx < spCount; idx++) {
+            const img = loadedSponsors[idx];
+            const bx = spStartX + idx * (spBoxW + spGap);
+            ctx.fillStyle = '#ffffff';
+            roundRect(ctx, bx, spY, spBoxW, spBoxH, 18);
+            ctx.fill();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            if (img) {
+                const pad = 12;
+                const maxW = spBoxW - pad * 2;
+                const maxH = spBoxH - pad * 2;
+                const ratio = Math.min(maxW / img.width, maxH / img.height);
+                const dw = img.width * ratio;
+                const dh = img.height * ratio;
+                ctx.drawImage(img, bx + (spBoxW - dw) / 2, spY + (spBoxH - dh) / 2, dw, dh);
+            }
+        }
+
+        try {
+            return canvas.toDataURL('image/jpeg', 0.95);
+        } catch (secErr) {
+            if (!skipImages) return generateTicketJpgDataUrl(rawData, { skipImages: true });
+            throw secErr;
+        }
     }
 
     /**
@@ -353,7 +599,7 @@
         const dataUrl = await generateTicketJpgDataUrl(data);
         const link = document.createElement('a');
         link.href = dataUrl;
-        link.download = `${data.refId}-Ticket.jpg`;
+        link.download = data.isVip ? `${data.refId}-VIP-Pass.jpg` : `${data.refId}-Ticket.jpg`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
