@@ -314,7 +314,7 @@
         ctx.fill();
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 23px system-ui, sans-serif';
-        ctx.fillText('FRIDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, 1174);
+        ctx.fillText('SATURDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, 1174);
         ctx.fillStyle = '#f1f5f9';
         ctx.font = '600 21px system-ui, sans-serif';
         ctx.fillText('CSI Synod Centre, 5 Whites Rd, Royapettah, Chennai', W / 2, 1212);
@@ -387,14 +387,28 @@
             `Dear *${data.name}*,\n` +
             `We are honored to invite you as a *${theme.label}* (${data.role}).\n\n` +
             `🎟️ *VIP Ref:* \`${data.refId}\`\n` +
-            `📅 *Date:* Friday, 5 December 2026 (5:00 PM – 9:00 PM)\n` +
+            `📅 *Date:* Saturday, 5 December 2026 (5:00 PM – 9:00 PM)\n` +
             `📍 *Venue:* CSI Synod Centre, 5 Whites Rd, Royapettah, Chennai`;
 
         try {
             const jpgUrl = await generateVipJpgDataUrl();
+            const fileName = `${data.refId}-VIP-Pass.jpg`;
+
+            if (navigator.share && navigator.canShare) {
+                const arr = jpgUrl.split(',');
+                const bstr = atob(arr[1]);
+                const u8arr = new Uint8Array(bstr.length);
+                for (let i = 0; i < bstr.length; i++) u8arr[i] = bstr.charCodeAt(i);
+                const file = new File([u8arr], fileName, { type: 'image/jpeg' });
+                if (navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: `ARÉTE'26 VIP Pass - ${data.name}`, text: msg });
+                    return;
+                }
+            }
+
             const link = document.createElement('a');
             link.href = jpgUrl;
-            link.download = `${data.refId}-VIP-Pass.jpg`;
+            link.download = fileName;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

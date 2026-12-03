@@ -329,7 +329,7 @@
             ctx.fill();
             ctx.fillStyle = '#fbbf24';
             ctx.font = '800 23px system-ui, sans-serif';
-            ctx.fillText('FRIDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, 1174);
+            ctx.fillText('SATURDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, 1174);
             ctx.fillStyle = '#f1f5f9';
             ctx.font = '600 21px system-ui, sans-serif';
             ctx.fillText('CSI Synod Centre, 5 Whites Rd, Royapettah, Chennai', W / 2, 1212);
@@ -543,7 +543,7 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 24px system-ui, -apple-system, sans-serif';
-        ctx.fillText('FRIDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, footY + 48);
+        ctx.fillText('SATURDAY, 5 DECEMBER 2026  •  5:00 PM – 9:00 PM', W / 2, footY + 48);
 
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '600 22px system-ui, -apple-system, sans-serif';
@@ -622,36 +622,59 @@
     }
 
     /**
-     * Build official WhatsApp message text
+     * Build official WhatsApp message text (no ticket link — JPG image is attached)
      */
     function buildWhatsAppMessage(rawData) {
         const data = normalizeTicketData(rawData);
         return (
             `🏛️ *THE KINGDOM LEADERS — ARÉTE'26 SUMMIT*\n` +
-            `*OFFICIAL DELEGATE TICKET & ENTRY PASS*\n\n` +
+            `*OFFICIAL ${data.isVip ? 'VIP ' : ''}DELEGATE TICKET & ENTRY PASS*\n\n` +
             `Dear *${data.fullName}*,\n` +
             `Your registration for *ARÉTE'26 Leadership Summit* is confirmed!\n\n` +
             `🎟️ *Ticket Ref:* \`${data.refId}\`\n` +
             `👤 *Delegate:* ${data.fullName}\n` +
             `👥 *Total Passes:* ${data.totalParticipants} Delegate${data.totalParticipants > 1 ? 's' : ''}\n` +
             `🍽️ *Dinner:* ${data.foodSummary}\n` +
-            `📅 *Date:* Friday, 5 December 2026 (5:00 PM – 9:00 PM)\n` +
+            `📅 *Date:* Saturday, 5 December 2026 (5:00 PM – 9:00 PM)\n` +
             `📍 *Venue:* CSI Synod Centre, Royapettah, Chennai\n\n` +
-            `📲 *VIEW & DOWNLOAD YOUR DIGITAL PASS:*\n` +
-            `👉 ${data.ticketUrl}\n\n` +
-            `*(Please present your Ticket QR Code or Phone Number at the entrance desk for instant check-in).*`
+            `*(Please find your Official E-Ticket JPG attached. Present your Ticket QR Code or Phone Number at the entrance desk for instant check-in).*`
         );
+    }
+
+    /**
+     * Copy image Data URL to clipboard as PNG so desktop users can Ctrl+V straight into WhatsApp
+     */
+    async function copyDataUrlImageToClipboard(dataUrl) {
+        if (!navigator.clipboard || !navigator.clipboard.write || typeof window.ClipboardItem === 'undefined') return false;
+        try {
+            const img = await new Promise((resolve, reject) => {
+                const i = new Image();
+                i.onload = () => resolve(i);
+                i.onerror = reject;
+                i.src = dataUrl;
+            });
+            const c = document.createElement('canvas');
+            c.width = img.width;
+            c.height = img.height;
+            c.getContext('2d').drawImage(img, 0, 0);
+            const pngBlob = await new Promise(res => c.toBlob(res, 'image/png'));
+            if (pngBlob) {
+                await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngBlob })]);
+                return true;
+            }
+        } catch (e) {}
+        return false;
     }
 
     /**
      * Send JPG Ticket via WhatsApp:
      * - Mobile: Shares the .jpg File directly via navigator.share()
-     * - Desktop: Downloads the .jpg file and opens WhatsApp Web/App pre-filled to attendee's phone
+     * - Desktop: Downloads the .jpg file, copies image to clipboard (Ctrl+V ready), and opens WhatsApp chat
      */
     async function shareTicketViaWhatsApp(rawData, options = {}) {
         const data = normalizeTicketData(rawData);
         const dataUrl = await generateTicketJpgDataUrl(data);
-        const fileName = `${data.refId}-Ticket.jpg`;
+        const fileName = data.isVip ? `${data.refId}-VIP-Pass.jpg` : `${data.refId}-Ticket.jpg`;
         const messageText = buildWhatsAppMessage(data);
 
         // Try native Web Share API with JPG file attachment (Mobile Android/iOS)
@@ -674,13 +697,15 @@
             }
         }
 
-        // Desktop / Fallback: Download the JPG ticket AND open WhatsApp chat
+        // Desktop / Fallback: Download JPG, copy image to clipboard (for Ctrl+V), and open WhatsApp chat
         const link = document.createElement('a');
         link.href = dataUrl;
         link.download = fileName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+
+        await copyDataUrlImageToClipboard(dataUrl);
 
         const waBase = data.phone ? `https://wa.me/91${data.phone}` : `https://wa.me/`;
         const waUrl = `${waBase}?text=${encodeURIComponent(messageText)}`;
